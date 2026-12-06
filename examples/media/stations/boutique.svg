@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="100" fill="#f7d9dc"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#8c2f4f" stroke-width="2"/>
+  <circle cx="100" cy="100" r="85" fill="none" stroke="#8c2f4f" stroke-width="1"/>
+  <g transform="translate(0 -12)">
+  <g fill="none" stroke="#8c2f4f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 52a8 8 0 1 1 8 8c-4 0-8 2-8 7v3"/>
+    <path d="M100 70 60 94h80z"/>
+  </g>
+  <path d="M86 98h28l-6 14 18 34H74l18-34z" fill="#8c2f4f"/>
+  </g>
+  <text x="100" y="158" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="22" font-style="italic" fill="#8c2f4f">Boutique</text>
+</svg>

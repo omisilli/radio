@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1446"/>
+      <stop offset="1" stop-color="#3a1d6e"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff3d9a"/>
+    </linearGradient>
+    <clipPath id="round"><circle cx="100" cy="100" r="100"/></clipPath>
+    <mask id="stripes">
+      <rect width="200" height="200" fill="#fff"/>
+      <rect x="0" y="86" width="200" height="3" fill="#000"/>
+      <rect x="0" y="95" width="200" height="4" fill="#000"/>
+      <rect x="0" y="105" width="200" height="5" fill="#000"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="200" height="200" fill="url(#sky)"/>
+    <path d="M52 116a48 48 0 0 1 96 0z" fill="url(#sun)" mask="url(#stripes)"/>
+    <rect x="0" y="116" width="200" height="84" fill="#120d33"/>
+    <g stroke="#ff3d9a" stroke-width="2" opacity=".85">
+      <path d="M0 116h200M0 126h200M0 140h200M0 160h200M0 186h200"/>
+      <path d="M100 116v84M100 116 40 200M100 116 160 200M100 116 -20 200M100 116 220 200M100 116 -90 200M100 116 290 200"/>
+    </g>
+  </g>
+  <text x="100" y="66" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="26" font-weight="900" font-style="italic" letter-spacing="2" fill="#fff">NIGHT</text>
+  <text x="100" y="166" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="26" font-weight="900" font-style="italic" letter-spacing="2" fill="#7df9ff" stroke="#120d33" stroke-width="5" paint-order="stroke">DRIVE</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="100" fill="#141414"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#c9a54a" stroke-width="1.5"/>
+  <g stroke="#c9a54a" stroke-width="1.5" opacity=".55">
+    <path d="M44 66h112M44 76h112M44 86h112M44 96h112M44 106h112"/>
+  </g>
+  <path d="M104 118c-14 2-22-8-18-18 4-9 18-12 26-4 8 9 0 22-14 20-17-2-22-22-10-38 8-10 18-20 14-30-3-6-10-2-11 6l10 82c1 9-6 14-12 12" fill="none" stroke="#e8c766" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="100" y="158" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="22" letter-spacing="6" fill="#e8c766">CLASSIC</text>
+  <path d="M70 168h60" stroke="#c9a54a" stroke-width="1.5"/>
+</svg>

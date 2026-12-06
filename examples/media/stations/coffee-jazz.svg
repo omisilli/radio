@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="100" fill="#f3e3c3"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#6b3f1d" stroke-width="3"/>
+  <g fill="#6b3f1d" transform="translate(5 -14)">
+    <path d="M62 92h66v18a33 33 0 0 1-66 0z"/>
+    <path d="M128 98h6a13 13 0 0 1 0 26h-8v-7h8a6 6 0 0 0 0-12h-6z"/>
+    <rect x="52" y="140" width="86" height="6" rx="3"/>
+  </g>
+  <g fill="#d4a24c" stroke="#6b3f1d" stroke-width="3" transform="translate(5 -14)">
+    <path d="M90 82V46l26-6v34" fill="none" stroke-linecap="round"/>
+    <ellipse cx="84" cy="82" rx="8" ry="6" transform="rotate(-20 84 82)" fill="#6b3f1d"/>
+    <ellipse cx="110" cy="76" rx="8" ry="6" transform="rotate(-20 110 76)" fill="#6b3f1d"/>
+  </g>
+  <text x="100" y="154" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#6b3f1d">COFFEE JAZZ</text>
+</svg>

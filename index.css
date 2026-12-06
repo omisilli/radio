@@ -1,0 +1,436 @@
+/*
+ * radio — the CSS half: the button in the corner, and the wheel.
+ *
+ * Tune it with custom properties, on :root or .pg-radio / .pg-radio-wheel:
+ *
+ *   --pg-radio-inset         the button's distance from the corner   1rem
+ *   --pg-radio-size          the button                              3.5rem
+ *   --pg-radio-accent        on-air ring, the chosen station         #ff3d9a
+ *   --pg-radio-bg            the button's background                 #111113
+ *   --pg-radio-fg            its icon                                #ffffff
+ *   --pg-radio-radius        the wheel's radius        min(40vmin, 15rem)
+ *   --pg-radio-item          a station on the wheel    clamp(3.25rem, 11vmin, 5.5rem)
+ *   --pg-radio-backdrop      behind the wheel          rgb(0 0 0 / 0.6)
+ *   --pg-radio-z             above the page            2147483000
+ *
+ * The button sits bottom-left; to move it, set inset on .pg-radio.
+ */
+
+.pg-radio {
+    --pg-radio-inset: 1rem;
+    --pg-radio-size: 3.5rem;
+    --pg-radio-accent: #ff3d9a;
+    --pg-radio-bg: #111113;
+    --pg-radio-fg: #ffffff;
+    position: fixed;
+    left: max(var(--pg-radio-inset), env(safe-area-inset-left));
+    bottom: max(var(--pg-radio-inset), env(safe-area-inset-bottom));
+    z-index: var(--pg-radio-z, 2147483000);
+    width: var(--pg-radio-size);
+}
+
+.pg-radio button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* The button: the station's logo on air, a radio when off. */
+.pg-radio-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--pg-radio-size);
+    height: var(--pg-radio-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--pg-radio-fg);
+    background: var(--pg-radio-bg);
+    box-shadow:
+        0 0.4rem 1.2rem rgb(0 0 0 / 0.25),
+        0 0 0 2px rgb(255 255 255 / 0.12);
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+.pg-radio-button:focus-visible {
+    outline: 3px solid var(--pg-radio-accent);
+    outline-offset: 3px;
+}
+@media (hover: hover) {
+    .pg-radio-button:hover {
+        transform: scale(1.06);
+    }
+}
+.pg-radio[data-pg-radio-state="on"] .pg-radio-button,
+.pg-radio[data-pg-radio-state="muted"] .pg-radio-button {
+    box-shadow:
+        0 0.4rem 1.2rem rgb(0 0 0 / 0.25),
+        0 0 0 3px var(--pg-radio-accent);
+}
+.pg-radio-button-icon {
+    display: grid;
+    width: 55%;
+    height: 55%;
+}
+.pg-radio-button-icon svg {
+    width: 100%;
+    height: 100%;
+}
+/* The logo: the container is round and holds the size; the image fills it. */
+.pg-radio-button-logo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.pg-radio-button-logo img,
+.pg-radio-station-logo img,
+.pg-radio-center-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Three bars that dance while it plays. */
+.pg-radio-bars {
+    position: absolute;
+    right: -0.2rem;
+    bottom: -0.2rem;
+    display: none;
+    align-items: end;
+    gap: 2px;
+    height: 1.1rem;
+    padding: 0.2rem 0.25rem;
+    border-radius: 0.4rem;
+    background: var(--pg-radio-accent);
+}
+.pg-radio-bars i {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: #fff;
+    transform-origin: bottom;
+}
+.pg-radio[data-pg-radio-state="on"] .pg-radio-bars {
+    display: flex;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pg-radio[data-pg-radio-state="on"] .pg-radio-bars i {
+        animation: pg-radio-bar 0.9s ease-in-out infinite alternate;
+    }
+    .pg-radio-bars i:nth-child(2) {
+        animation-delay: -0.3s !important;
+    }
+    .pg-radio-bars i:nth-child(3) {
+        animation-delay: -0.6s !important;
+    }
+}
+@keyframes pg-radio-bar {
+    from {
+        transform: scaleY(0.3);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+/* The browser held the sound back after a reload: a ring asks for a tap. */
+.pg-radio[data-pg-radio-state="blocked"] .pg-radio-button {
+    box-shadow:
+        0 0.4rem 1.2rem rgb(0 0 0 / 0.25),
+        0 0 0 3px var(--pg-radio-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pg-radio[data-pg-radio-state="blocked"] .pg-radio-button::after {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 3px solid var(--pg-radio-accent);
+        animation: pg-radio-ask 1.6s ease-out infinite;
+    }
+}
+@keyframes pg-radio-ask {
+    to {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* Mute: on top of the button while on air, and in the wheel. */
+.pg-radio-mute {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.55rem;
+    border: 0;
+    border-radius: 50%;
+    color: var(--pg-radio-fg, #fff);
+    background: var(--pg-radio-bg, #111113);
+    box-shadow: 0 0.3rem 0.9rem rgb(0 0 0 / 0.2);
+    cursor: pointer;
+}
+.pg-radio-mute svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.2s ease;
+}
+.pg-radio-mute {
+    transition: background-color 0.2s ease;
+}
+/* Under the pointer: the accent colour, and the speaker a little bigger. */
+@media (hover: hover) {
+    .pg-radio-mute:not(:disabled):hover {
+        background: var(--pg-radio-accent, #ff3d9a);
+    }
+    .pg-radio-mute:not(:disabled):hover svg {
+        transform: scale(1.15);
+    }
+}
+.pg-radio-mute:focus-visible {
+    outline: 3px solid var(--pg-radio-accent, #ff3d9a);
+    outline-offset: 2px;
+}
+/* In the corner it sits on top of the button, a little over its edge. */
+.pg-radio > .pg-radio-mute {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.625rem;
+    height: 1.625rem;
+    padding: 0.375rem;
+    transform: translate(-50%, 55%);
+    box-shadow:
+        0 0.2rem 0.6rem rgb(0 0 0 / 0.25),
+        0 0 0 2px rgb(255 255 255 / 0.12);
+}
+.pg-radio[data-pg-radio-state="off"] > .pg-radio-mute,
+.pg-radio[data-pg-radio-state="blocked"] > .pg-radio-mute {
+    display: none;
+}
+
+/* --- The wheel --- */
+
+.pg-radio-wheel {
+    --pg-radio-radius: min(40vmin, 15rem);
+    --pg-radio-item: clamp(3.25rem, 11vmin, 5.5rem);
+    --pg-radio-accent: #ff3d9a;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: transparent;
+    overflow: hidden;
+    font: inherit;
+}
+.pg-radio-wheel[open] {
+    display: grid;
+    place-items: center;
+}
+.pg-radio-wheel::backdrop {
+    background: var(--pg-radio-backdrop, rgb(0 0 0 / 0.6));
+    backdrop-filter: blur(8px);
+}
+
+.pg-radio-ring {
+    position: relative;
+    width: calc(var(--pg-radio-radius) * 2 + var(--pg-radio-item));
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+/* A station: round, on the circle — the first at the top, then clockwise. */
+.pg-radio-station {
+    --pg-radio-turn: calc(var(--pg-radio-i) / var(--pg-radio-count) * 1turn);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--pg-radio-item);
+    height: var(--pg-radio-item);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(20 20 24 / 0.85);
+    box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.35);
+    cursor: pointer;
+    transform: translate(-50%, -50%) rotate(var(--pg-radio-turn)) translateY(calc(var(--pg-radio-radius) * -1))
+        rotate(calc(var(--pg-radio-turn) * -1));
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+    filter: grayscale(0.55) brightness(0.8);
+}
+.pg-radio-station-logo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.pg-radio-off .pg-radio-station-logo {
+    padding: 22%;
+}
+.pg-radio-off svg {
+    width: 100%;
+    height: 100%;
+}
+.pg-radio-station:focus-visible,
+.pg-radio-station[aria-pressed="true"] {
+    filter: none;
+    box-shadow:
+        0 0.3rem 1rem rgb(0 0 0 / 0.35),
+        0 0 0 4px var(--pg-radio-accent);
+}
+.pg-radio-station:focus-visible {
+    outline: none;
+    transform: translate(-50%, -50%) rotate(var(--pg-radio-turn)) translateY(calc(var(--pg-radio-radius) * -1))
+        rotate(calc(var(--pg-radio-turn) * -1)) scale(1.15);
+}
+@media (hover: hover) {
+    .pg-radio-station:hover {
+        filter: none;
+        transform: translate(-50%, -50%) rotate(var(--pg-radio-turn)) translateY(calc(var(--pg-radio-radius) * -1))
+            rotate(calc(var(--pg-radio-turn) * -1)) scale(1.15);
+    }
+}
+
+/* The wheel opens out from the middle. */
+@media (prefers-reduced-motion: no-preference) {
+    .pg-radio-wheel[open] .pg-radio-station {
+        animation: pg-radio-out 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+        animation-delay: calc(var(--pg-radio-i) * 25ms);
+    }
+    .pg-radio-wheel[open] .pg-radio-middle {
+        animation: pg-radio-fade 0.3s ease backwards;
+    }
+}
+@keyframes pg-radio-out {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+}
+@keyframes pg-radio-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* The middle: what is on air (or the station under the pointer), then the controls. */
+.pg-radio-middle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    width: calc((var(--pg-radio-radius) - var(--pg-radio-item) / 2) * 1.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.pg-radio-center {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    width: 100%;
+    text-align: center;
+}
+.pg-radio-center-logo {
+    width: min(calc(var(--pg-radio-item) * 1.15), calc(var(--pg-radio-radius) * 0.42));
+    aspect-ratio: 1;
+    margin-bottom: 0.4rem;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.pg-radio-center-off {
+    display: grid;
+    width: min(calc(var(--pg-radio-item) * 0.8), calc(var(--pg-radio-radius) * 0.32));
+    aspect-ratio: 1;
+    margin-bottom: 0.4rem;
+}
+.pg-radio-center-off svg {
+    width: 100%;
+    height: 100%;
+}
+.pg-radio-name {
+    margin: 0;
+    font-size: clamp(1rem, 3.4vmin, 1.6rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+.pg-radio-song {
+    margin: 0.3rem 0 0;
+    padding-top: 0.3rem;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    font-size: clamp(0.85rem, 2.4vmin, 1rem);
+    font-weight: 600;
+    line-height: 1.25;
+}
+.pg-radio-artist {
+    margin: 0;
+    font-size: clamp(0.75rem, 2.1vmin, 0.9rem);
+    line-height: 1.25;
+    opacity: 0.75;
+}
+
+.pg-radio-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: auto;
+}
+.pg-radio-center-mute {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.45rem;
+    background: rgb(255 255 255 / 0.15);
+    box-shadow: none;
+}
+.pg-radio-center-mute:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+.pg-radio-volume {
+    width: min(8rem, calc(var(--pg-radio-radius) * 0.6));
+    accent-color: var(--pg-radio-accent);
+}
+
+.pg-radio-close {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #fff;
+    background: rgb(255 255 255 / 0.15);
+    cursor: pointer;
+}
+.pg-radio-close:focus-visible {
+    outline: 3px solid var(--pg-radio-accent);
+    outline-offset: 2px;
+}
+@media (hover: hover) {
+    .pg-radio-close:hover {
+        background: rgb(255 255 255 / 0.25);
+    }
+}

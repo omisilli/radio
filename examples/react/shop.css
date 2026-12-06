@@ -1,0 +1,572 @@
+/*
+ * The example shop's own look — the site's part, not the package's.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --line-hover: #c8c8c2;
+    --accent: #e0368c;
+    color-scheme: light;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    --line-hover: #4a4a52;
+    --accent: #ff5fae;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.5 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+a {
+    color: inherit;
+}
+h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+}
+h2 {
+    font-size: 1.25rem;
+    margin: 3rem 0 1rem;
+}
+
+/* Header. */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+.logo {
+    font-weight: 700;
+    text-decoration: none;
+}
+.site-header nav {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+.site-header nav a {
+    text-decoration: none;
+    color: var(--muted);
+}
+.site-header nav a[aria-current="page"] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+@media (hover: hover) {
+    .site-header nav a:hover {
+        color: var(--fg);
+    }
+}
+
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 3rem) 6rem;
+}
+
+/* The example page's colour-scheme switch. */
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-bottom: 2rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* Home. */
+.hero {
+    padding: clamp(2rem, 6vw, 4rem);
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, #e0368c, #5b5bd6);
+}
+.hero h1 {
+    margin-bottom: 0.5rem;
+}
+.hero p {
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--bg);
+    background: var(--fg);
+    cursor: pointer;
+}
+.hero .button {
+    color: #18181b;
+    background: #fff;
+}
+
+/* Product cards. */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1.25rem;
+}
+.card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+@media (hover: hover) {
+    .card:hover {
+        border-color: var(--line-hover);
+    }
+}
+.card-name {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+.card-price {
+    color: var(--muted);
+}
+
+/* A product's picture: the container holds the size, the drawing fills it. */
+.product-picture {
+    aspect-ratio: 1;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+.product-picture svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Product page. */
+.product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+}
+.product h1 {
+    margin-bottom: 0.25rem;
+}
+.product .price {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+.product p + .button {
+    margin-top: 1.5rem;
+}
+.product .button + p {
+    margin-top: 1.5rem;
+}
+@media (max-width: 40rem) {
+    .product {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* About and cart. */
+.prose {
+    max-width: 40rem;
+}
+.prose p {
+    margin-bottom: 1rem;
+}
+.lines {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+.lines li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+.lines button {
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.total {
+    margin-top: 1rem;
+    font-weight: 700;
+}
+
+/* Home: the strip of perks under the hero. */
+.perks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    list-style: none;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+
+/* Home: the stations. */
+.radio-intro {
+    max-width: 40rem;
+}
+.radio-intro h2 {
+    margin-top: 4rem;
+}
+.radio-intro p {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+}
+.stations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.25rem;
+}
+.station {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--station);
+    border-radius: 0.75rem;
+}
+.station-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+/* A station's logo: the container holds the size, the image fills it. */
+.station-logo {
+    flex: none;
+    width: 4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.station-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.station h3 {
+    font-size: 1.0625rem;
+}
+.station-genre {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.station > p {
+    font-size: 0.9375rem;
+}
+.songs {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    list-style-position: inside;
+}
+.songs li::marker {
+    color: var(--muted);
+}
+.songs .artist {
+    color: var(--muted);
+}
+.songs .artist::before {
+    content: " — ";
+}
+
+/* Home: what the radio does. */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.feature {
+    padding: 1.25rem;
+    background: var(--surface);
+}
+.feature h3 {
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+}
+.feature p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+}
+
+/* Home: the sale banner and the newsletter. */
+.sale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 4rem;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    color: #18181b;
+    background: #ffd166;
+    border-radius: 1rem;
+}
+.sale h2 {
+    margin: 0 0 0.25rem;
+}
+.sale .button {
+    color: #fff;
+    background: #18181b;
+}
+.newsletter {
+    max-width: 36rem;
+    margin: 4rem auto 0;
+    text-align: center;
+}
+.newsletter h2 {
+    margin: 0 0 0.25rem;
+}
+.newsletter p {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+}
+.newsletter form {
+    display: flex;
+    gap: 0.5rem;
+}
+.newsletter input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Home: the way to the converter. */
+.convert-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px dashed var(--line-hover);
+    border-radius: 0.75rem;
+}
+.convert-cta h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+}
+.convert-cta p {
+    color: var(--muted);
+}
+
+/* The converter. */
+.convert {
+    max-width: 48rem;
+}
+.convert .lead {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+}
+.drop {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    place-items: center;
+    padding: 3rem 1rem;
+    text-align: center;
+    background: var(--surface);
+    border: 2px dashed var(--line-hover);
+    border-radius: 1rem;
+    cursor: pointer;
+}
+.drop[data-over] {
+    border-color: var(--accent);
+}
+.drop:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.drop input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.drop span,
+.muted {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0 2rem;
+    font-size: 0.9375rem;
+}
+.files {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+.files li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.file-name {
+    display: grid;
+    min-width: 0;
+}
+.file-name strong {
+    overflow-wrap: anywhere;
+}
+.file-name span {
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+.files progress {
+    width: 8rem;
+}
+.files .button {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+.error {
+    color: #e5484d;
+    font-size: 0.875rem;
+}
+.json {
+    margin-top: 2rem;
+}
+.json h2 {
+    margin: 0 0 0.25rem;
+}
+.json p {
+    margin-bottom: 0.75rem;
+}
+.json textarea {
+    width: 100%;
+    padding: 1rem;
+    font: 0.8125rem/1.5 ui-monospace, Menlo, monospace;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    resize: vertical;
+}
+
+/* Footer. */
+.site-footer {
+    padding: 3rem clamp(1rem, 4vw, 3rem);
+    color: var(--muted);
+    font-size: 0.875rem;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+.footer-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 2rem;
+    max-width: 72rem;
+    margin: 0 auto;
+}
+.footer-cols > * {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+}
+.footer-cols strong {
+    color: var(--fg);
+}
+.footer-cols a {
+    text-decoration: none;
+}
+@media (hover: hover) {
+    .footer-cols a:hover {
+        color: var(--fg);
+    }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d3b4c"/>
+      <stop offset="1" stop-color="#15596b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#bz)"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#e9b949" stroke-width="2" stroke-dasharray="2 5"/>
+  <g transform="translate(0 -10)">
+  <path d="M62 136V86c0-22 17-36 38-48 21 12 38 26 38 48v50z" fill="#0a2d3a" stroke="#e9b949" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 52v12" stroke="#e9b949" stroke-width="2"/>
+  <path d="M92 66h16l-3 22H95z" fill="#e9b949"/>
+  <circle cx="100" cy="94" r="3" fill="#ffd98a"/>
+  <path d="M120 56a10 10 0 1 0 6 16 8 8 0 1 1-6-16z" fill="#e9b949"/>
+  </g>
+  <text x="100" y="152" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="22" font-weight="700" letter-spacing="3" fill="#e9b949">BAZAAR</text>
+</svg>

@@ -1,0 +1,190 @@
+# radio
+
+A radio for a store: stations picked from a wheel in the corner, always on
+air. Off until the visitor turns it on; once on, it keeps playing from page
+to page and remembers the station. Jingles and spoken campaigns between the
+songs. No dependencies.
+
+```sh
+npm install @plusguard/radio
+```
+
+```ts
+import { initRadio } from "@plusguard/radio";
+import "@plusguard/radio/index.css";
+
+initRadio({
+    stations: [
+        {
+            id: "corner-fm",
+            name: "Corner FM",
+            logo: "/radio/corner-fm.svg",
+            songs: [
+                { src: "/radio/corner-fm/city-sunshine.mp3", title: "City Sunshine", artist: "Kevin MacLeod", duration: 185 },
+                { src: "/radio/corner-fm/funshine.mp3", title: "Funshine", artist: "Kevin MacLeod", duration: 165 },
+            ],
+        },
+        // …more stations
+    ],
+});
+```
+
+Call it once. On a site that changes pages without reloading (React, Next,
+Vue…) call it outside the app — in the entry file, not in a component — so
+no page change or re-render ever touches it.
+
+### Without a build step
+
+From npm, through jsDelivr — the npm package is the code alone; the
+examples' songs stay in the GitHub repo.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/index.css" />
+<script type="module">
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/dist/index.js";
+    initRadio({ stations: [/* … */] });
+</script>
+```
+
+Or with no script of your own: the same options as JSON, and the module.
+
+```html
+<script type="application/json" data-pg-radio>
+    { "stations": [ … ], "defaultStation": "corner-fm" }
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/dist/index.js"></script>
+```
+
+## What it does
+
+- **A button in the bottom-left corner.** Off, a radio; on, the station's
+  logo with three dancing bars, and a small speaker on top to mute. Pressed,
+  it opens the **wheel**: every station round a circle, ⊘ to turn the radio
+  off, what is playing in the middle, mute and volume under it. Arrow keys
+  go round the wheel; Escape or a click outside closes it.
+- **Always on air.** Every station runs on a clock: tuning in lands
+  mid-song, and everyone hears the same moment. Each station starts its
+  programme at its own point, so two stations are not at the top of a song
+  together.
+- **Only what plays loads.** The current file; the next one near the end of
+  it (20 seconds left). Muted, nothing downloads — unmuted, the station jumps
+  to where its clock is now, as if it never stopped.
+- **Page to page.** On a site that does not reload, it never stops. On one
+  that does, it picks up on the next page where the clock is — a short gap,
+  and if the browser wants a tap before any sound, the button pulses until
+  it gets one.
+- **Remembered** in this browser (localStorage, `pg-radio`): on or off, the
+  station, mute, volume. Change `version` to make everyone start over on
+  the default station.
+- **Jingles** after every few songs, and **campaigns** — spoken adverts —
+  after every few more: either over the next song, turned down
+  (`"duck"`), or with the music stopped until it ends (`"pause"`). Several
+  campaigns take turns.
+- **Static between stations** — a short burst, made in the browser.
+- **The page's own sound comes first.** A video or audio of the page that
+  plays with sound turns the radio down until it stops. Sounds played
+  through Web Audio — short interface sounds on buttons, say — do not.
+- **Lock screen and headphones.** The station, song and logo show on the
+  lock screen; play, pause and next/previous (station) work from there and
+  from headphones.
+
+## Options
+
+| Option | | Default |
+|---|---|---|
+| `stations` | the stations, in the wheel's order (clockwise from the top) | — |
+| `defaultStation` | the station a first visit hears | the first |
+| `jingles` | short station calls between songs, for every station without its own | none |
+| `campaigns` | spoken adverts, for every station without its own | none |
+| `campaignEvery` | a campaign after every this many songs; `0`, none | `3` |
+| `campaignMode` | `"duck"` over the next song, turned down · `"pause"` the music waits | `"duck"` |
+| `jingleEvery` | a jingle after every this many songs (where no campaign is); `0`, none | `2` |
+| `duck` | how loud the music stays under a campaign or a page video, 0–1 | `0.2` |
+| `noise` | static between stations | `true` |
+| `version` | change it to forget everyone's saved station | — |
+| `labels` | the words on the controls, for another language | English |
+
+A station: `id`, `name`, `logo` (a square image), `genre` (shown in the
+wheel when nothing plays), `songs`, and — its own instead of the radio's —
+`jingles`, `campaigns`, `campaignEvery`, `campaignMode`, `jingleEvery`.
+
+A song, a jingle or a campaign: `src`, `title`, `artist`, and `duration` in
+seconds — the clock is built from these, so they should be right (a second
+either way is fine).
+
+`labels`: `radio`, `stations`, `off`, `mute`, `unmute`, `volume`, `close`,
+`pick`, `resume`, `campaign`, `jingle`.
+
+## The songs
+
+MP3, 128–192 kbps, stereo — 160 kbps at 44.1 kHz is plenty, about 1.2 MB a
+minute. Bring them to about the same loudness, so no song is much louder
+than the next. The React example has a converter (`/convert`) that does
+all of it in the browser: any file the browser plays in, an even 160 kbps
+MP3 out, with a plain file name and the lines for the station's list.
+
+## From code
+
+```ts
+import { playRadio, stopRadio, muteRadio, setRadioVolume, nextStation, openRadio, closeRadio, getRadioState } from "@plusguard/radio";
+
+playRadio("night-drive"); // on, this station (or the saved one, with none)
+stopRadio();              // off
+muteRadio(true);          // quiet — the radio stays on
+setRadioVolume(0.5);
+nextStation(-1);          // the station before on the wheel
+openRadio();              // the wheel
+
+addEventListener("pg-radio:change", (e) => {
+    const { on, muted, station, song, kind, volume, blocked } = e.detail;
+});
+```
+
+`kind` is `"song"`, `"jingle"` or `"campaign"`; `blocked`, the browser
+wants a tap before it plays.
+
+## CSS
+
+Set on `:root`, `.pg-radio` (the corner) or `.pg-radio-wheel`:
+
+| Property | | Default |
+|---|---|---|
+| `--pg-radio-inset` | the button's distance from the corner | `1rem` |
+| `--pg-radio-size` | the button | `3.5rem` |
+| `--pg-radio-accent` | the on-air ring, the chosen station, hover | `#ff3d9a` |
+| `--pg-radio-bg` | the buttons' background | `#111113` |
+| `--pg-radio-fg` | their icons | `#fff` |
+| `--pg-radio-radius` | the wheel's radius | `min(40vmin, 15rem)` |
+| `--pg-radio-item` | a station on the wheel | `clamp(3.25rem, 11vmin, 5.5rem)` |
+| `--pg-radio-backdrop` | behind the wheel | `rgb(0 0 0 / 0.6)` |
+| `--pg-radio-z` | above the page | `2147483000` |
+
+The corner carries `data-pg-radio-state` — `off`, `on`, `muted` or
+`blocked` — for your own styles. Every logo sits in a `pg-imageGroup` box,
+round, the image filling it.
+
+## Examples
+
+[`examples/react`](examples/react) — a plain shop (Corner Shop) that never
+reloads: a header, a few pages, a cart, and twelve stations to try. Move
+around while it plays.
+
+```sh
+cd examples/react
+npm install
+npm run dev   # http://localhost:5120
+```
+
+A station of your own songs, for your computer only: put the files in
+`examples/media/radio/local/` and the station in
+`examples/react/local-station.ts` (`export const station = { … }`). Git
+ignores both; the station goes first on the wheel and plays first.
+
+The music is free to use — CC0 (FreePD, Freesound) or public domain
+(Wikimedia Commons): every file and where it is from in
+[`examples/media/radio/CREDITS.md`](examples/media/radio/CREDITS.md). The
+stations' logos are drawn for the example.
+
+## License
+
+MIT
