@@ -180,6 +180,11 @@ round, the image filling it.
 
 ## Examples
 
+[`examples/static`](examples/static) — one HTML file, no build step: the
+options as JSON in the page, the package from jsDelivr, a few controls
+from code. Open it by double-clicking; the songs and logos come from
+`examples/media` beside it.
+
 [`examples/react`](examples/react) — a plain shop (Corner Shop) that never
 reloads: a header, a few pages, a cart, and twelve stations to try. Move
 around while it plays.
