@@ -39,9 +39,9 @@ From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -52,7 +52,7 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/dist/index.js"></script>
 ```
 
 ## What it does
@@ -62,7 +62,8 @@ Or with no script of your own: the same options as JSON, and the module.
   top to mute. Pressed, it opens the **wheel**: every station round a
   circle, ⊘ to turn the radio off, what is playing in the middle, mute and
   volume under it. Arrow keys go round the wheel; Escape or a click
-  outside closes it.
+  outside closes it. While it is open the page under it stays still — with
+  Lenis too (give Lenis `autoToggle: true`).
 - **Always on air.** Every station runs on a clock: tuning in lands
   mid-song, and everyone hears the same moment. Each station starts its
   programme at its own point, so two stations are not at the top of a song

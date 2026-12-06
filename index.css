@@ -235,6 +235,12 @@
 
 /* --- The wheel --- */
 
+/* Open, the page under it stays still. With Lenis, its autoToggle stops it
+   meanwhile; the wheel carries data-lenis-prevent too. */
+html:has(dialog.pg-radio-wheel[open]) {
+    overflow: clip;
+}
+
 .pg-radio-wheel {
     --pg-radio-radius: min(40vmin, 15rem);
     --pg-radio-item: clamp(3.25rem, 11vmin, 5.5rem);

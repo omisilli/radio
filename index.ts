@@ -427,6 +427,8 @@ function mount() {
     root.append(button, muteButton);
 
     wheel = el("dialog", "pg-radio-wheel");
+    // Smooth-scroll libraries (Lenis) leave the page alone under it: index.css holds it still.
+    wheel.setAttribute("data-lenis-prevent", "");
     wheel.setAttribute("aria-label", L.stations);
     const ring = el("div", "pg-radio-ring");
     const all = [...options.stations.map((s) => s.id), "off"];
