@@ -77,6 +77,8 @@ export type RadioState = {
     kind: Slot["kind"] | null;
     /** The browser would not start the sound without a tap. */
     blocked: boolean;
+    /** Something of the page has the radio silent for now: holdRadio, or a data-pg-radio-media="pause" video. */
+    held: boolean;
 };
 type Slot = {
     song: RadioSong;
@@ -95,6 +97,20 @@ export declare function muteRadio(muted?: boolean): void;
 export declare function setRadioVolume(value: number): void;
 /** The next station on the wheel (or the one before, with -1). */
 export declare function nextStation(step?: number): void;
+/**
+ * Turns the radio down while something of yours speaks — duckRadio("assistant")
+ * on, duckRadio("assistant", false) off. Any number at once, by name; the radio
+ * comes back up when the last one is off. For the page's own <video> and
+ * <audio> there is nothing to call: they do it by themselves.
+ */
+export declare function duckRadio(name: string, on?: boolean): void;
+/**
+ * Has the radio silent while something of yours needs the room — a voice
+ * assistant, a call. holdRadio("assistant") on, holdRadio("assistant", false)
+ * off; when the last one is off, it is back on air where the clock is. The
+ * visitor's own setting (on, off, muted) is untouched.
+ */
+export declare function holdRadio(name: string, on?: boolean): void;
 export declare function openRadio(): void;
 export declare function closeRadio(): void;
 /**

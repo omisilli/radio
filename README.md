@@ -39,9 +39,9 @@ From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -52,7 +52,7 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/dist/index.js"></script>
 ```
 
 ## What it does
@@ -90,8 +90,8 @@ Or with no script of your own: the same options as JSON, and the module.
   campaigns take turns.
 - **Static between stations** — a short burst, made in the browser.
 - **The page's own sound comes first.** A video or audio of the page that
-  plays with sound turns the radio down until it stops. Sounds played
-  through Web Audio — short interface sounds on buttons, say — do not.
+  plays with sound turns the radio down until it stops — see
+  [Other sounds of the page](#other-sounds-of-the-page).
 - **Lock screen and headphones.** The station, song and logo show on the
   lock screen; play, pause and next/previous (station) work from there and
   from headphones.
@@ -136,7 +136,7 @@ MP3 out, with a plain file name and the lines for the station's list.
 ## From code
 
 ```ts
-import { playRadio, stopRadio, muteRadio, setRadioVolume, nextStation, openRadio, closeRadio, getRadioState, skipToBreak } from "@plusguard/radio";
+import { playRadio, stopRadio, muteRadio, setRadioVolume, nextStation, openRadio, closeRadio, getRadioState, skipToBreak, duckRadio, holdRadio } from "@plusguard/radio";
 
 playRadio("night-drive"); // on, this station (or the saved one, with none)
 stopRadio();              // off
@@ -147,7 +147,7 @@ openRadio();              // the wheel
 skipToBreak("campaign");  // for trying: 4 s before the next campaign ("jingle" too)
 
 addEventListener("pg-radio:change", (e) => {
-    const { on, muted, station, song, kind, volume, blocked } = e.detail;
+    const { on, muted, station, song, kind, volume, blocked, held } = e.detail;
 });
 ```
 
@@ -158,6 +158,43 @@ the browser wants a tap before it plays.
 `skipToBreak` is for testing campaigns and jingles without waiting a whole
 song: it moves this page's clock only — a reload puts it back on everyone's
 — and returns `false` when the station has none.
+
+## Other sounds of the page
+
+The radio steps back for the page's own sound, in two ways: **duck** —
+turned down to `duck`, still playing — or **hold** — silent, and back on
+air where the clock is once it is free. Neither touches the visitor's own
+setting: on, off and muted stay as they were.
+
+- **A `<video>` or `<audio>` of the page** ducks the radio while it plays
+  with sound — nothing to call. Mark it to change that:
+
+  ```html
+  <video src="product.mp4" controls data-pg-radio-media="pause"></video>  <!-- holds it -->
+  <audio src="click.mp3" data-pg-radio-media="ignore"></audio>             <!-- leaves it alone -->
+  ```
+
+- **Anything else that speaks** — a voice assistant, a call, a sound made
+  with Web Audio — tells the radio itself, by a name of its own:
+
+  ```ts
+  import { duckRadio, holdRadio } from "@plusguard/radio";
+
+  duckRadio("assistant");         // down…
+  duckRadio("assistant", false);  // …and up again
+  holdRadio("call");              // silent…
+  holdRadio("call", false);       // …and back on air
+  ```
+
+  Any number at once: the radio comes back when the last one lets go.
+
+- **Short interface sounds** — clicks and hovers, as
+  [`@plusguard/ui-sound`](https://github.com/omisilli/ui-sound) plays them
+  through Web Audio — leave the radio alone: they are too short to make
+  room for, and the radio does not hear them.
+
+While held, the state reports `held: true` and the corner carries
+`data-pg-radio-state="held"`.
 
 ## CSS
 
@@ -175,20 +212,22 @@ Set on `:root`, `.pg-radio` (the corner) or `.pg-radio-wheel`:
 | `--pg-radio-backdrop` | behind the wheel | `rgb(0 0 0 / 0.6)` |
 | `--pg-radio-z` | above the page | `2147483000` |
 
-The corner carries `data-pg-radio-state` — `off`, `on`, `muted` or
-`blocked` — for your own styles. Every logo sits in a `pg-imageGroup` box,
-round, the image filling it.
+The corner carries `data-pg-radio-state` — `off`, `on`, `muted`,
+`blocked` or `held` — for your own styles. Every logo sits in a
+`pg-imageGroup` box, round, the image filling it.
 
 ## Examples
 
-[`examples/static`](examples/static) — one HTML file, no build step: the
-options as JSON in the page, the package from jsDelivr, a few controls
-from code. Open it by double-clicking; the songs and logos come from
+[`examples/static`](examples/static) — one HTML file, no build step, the
+package from jsDelivr: the React example's Radio page — every setting, the
+jump buttons, the page's own sounds, starting over — and the twelve
+stations. Open it by double-clicking; the songs and logos come from
 `examples/media` beside it.
 
 [`examples/react`](examples/react) — a plain shop (Corner Shop) that never
 reloads: a header, a few pages, a cart, and twelve stations to try. Move
-around while it plays.
+around while it plays. Its Radio page tries every setting; Convert turns
+songs into the radio's format.
 
 ```sh
 cd examples/react

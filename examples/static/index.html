@@ -1,12 +1,14 @@
 <!doctype html>
 <!-- Open by double-clicking: the package loads from jsDelivr, pinned to a
-     release; the songs and logos sit beside this folder, in ../media. -->
+     release; the songs and logos sit beside this folder, in ../media. The
+     same as the React example's Radio page — one page here, as a site
+     that reloads has no page change to play through. -->
 <html lang="en">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>radio — static example</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/index.css" />
         <link rel="stylesheet" href="../react/shop.css" />
         <script>
             // Light or dark before the first paint: the switch's choice — one for
@@ -32,31 +34,153 @@
                 <button type="button" data-scheme-choice="dark">Dark</button>
             </div>
 
-            <section class="radio-intro">
-                <h1>The radio, with no build step</h1>
-                <p>
-                    One HTML file: the radio's options as JSON in the page, the package from jsDelivr. It starts on —
-                    the browser wants a tap first, so the button in the bottom-left corner pulses until you press it.
-                    Reload the page: it remembers the station, and carries on where the clock is.
+            <div class="radio-settings">
+                <h1>Radio settings</h1>
+                <p class="lead">
+                    How the campaigns play between the songs — try them here. A change is on air at once: the station
+                    tunes again to its new programme. Kept in this browser. One HTML file, the package from jsDelivr.
                 </p>
-            </section>
 
-            <section class="radio-settings">
-                <div class="now">
+                <section class="now">
                     <div>
                         <span class="muted">On air</span>
                         <strong data-now>Off</strong>
+                        <span class="tag" data-tag-kind hidden></span>
+                        <span class="tag" data-tag-muted hidden>Muted</span>
+                        <span class="tag" data-tag-held hidden>Held</span>
                     </div>
                     <button type="button" class="button" data-action="open">Pick a station</button>
-                    <div class="actions">
-                        <button type="button" class="button secondary" data-action="next">Next station</button>
-                        <button type="button" class="button secondary" data-action="mute">Mute</button>
-                        <button type="button" class="button secondary" data-action="stop">Turn off</button>
-                        <button type="button" class="button secondary" data-action="campaign">Jump to the next campaign</button>
-                        <button type="button" class="button secondary" data-action="forget">Start as a first visit</button>
+                    <div class="skip">
+                        <button type="button" class="button secondary" data-skip="campaign">Jump to the next campaign</button>
+                        <button type="button" class="button secondary" data-skip="jingle">Jump to the next jingle</button>
+                        <p class="muted" data-note></p>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <fieldset>
+                    <legend>Apply to</legend>
+                    <select data-set="target"><option value="all">Every station</option><option value="corner-fm">Only Corner FM</option><option value="night-drive">Only Night Drive</option><option value="palm-lounge">Only Palm Lounge</option><option value="neon-beats">Only Neon Beats</option><option value="coffee-jazz">Only Coffee Jazz</option><option value="makam-fm">Only Makam FM</option><option value="boutique">Only Boutique</option><option value="toy-box">Only Toy Box</option><option value="bazaar">Only Bazaar</option><option value="classic">Only Classic</option><option value="pulse">Only Pulse</option><option value="holiday">Only Holiday</option></select>
+                    <p class="muted">With one station chosen, the others keep the shop's settings.</p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>A campaign plays</legend>
+                    <label class="choice">
+                        <input type="radio" name="mode" value="duck" data-set="campaignMode" />
+                        <span>
+                            <strong>Over the music</strong>
+                            <span class="muted">The next song starts quietly under it, and comes up when it ends.</span>
+                        </span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="mode" value="pause" data-set="campaignMode" />
+                        <span>
+                            <strong>Between the songs</strong>
+                            <span class="muted">The music stops, the campaign plays, then the next song.</span>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>How often</legend>
+                    <label class="row">A campaign after every <select data-set="campaignEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                    <label class="row">A jingle after every <select data-set="jingleEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                    <p class="muted">Where a campaign falls, no jingle.</p>
+                </fieldset>
+
+                <fieldset data-duck-box>
+                    <legend>The music under a campaign</legend>
+                    <label class="row">
+                        <input type="range" min="0" max="1" step="0.05" data-set="duck" data-number />
+                        <span data-percent="duck"></span>
+                    </label>
+                    <p class="muted">Also how loud it stays while a video of the page plays.</p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Campaigns, in turn</legend>
+                <label class="choice">
+                    <input type="checkbox" data-campaign="../media/radio/campaigns/pulsefuel-gummies.mp3" />
+                    <span>
+                        <strong>PulseFuel Gummies</strong>
+                        <span class="muted">A spoken advert for made-up energy gummies. 46 s.</span>
+                    </span>
+                </label>
+                <label class="choice">
+                    <input type="checkbox" data-campaign="../media/radio/campaigns/tropicorp-advertisement.mp3" />
+                    <span>
+                        <strong>Tropicorp</strong>
+                        <span class="muted">A tongue-in-cheek advert for a made-up company, with music. 38 s.</span>
+                    </span>
+                </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>On a first visit</legend>
+                    <label class="choice">
+                        <input type="radio" name="start" value="on" data-set="startOn" />
+                        <span>
+                            <strong>The radio is on</strong>
+                            <span class="muted">
+                                On the default station. Browsers hold sound back until the visitor taps: the button
+                                pulses, and plays when pressed.
+                            </span>
+                        </span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="start" value="off" data-set="startOn" />
+                        <span>
+                            <strong>The radio is off</strong>
+                            <span class="muted">Until the visitor turns it on.</span>
+                        </span>
+                    </label>
+                    <label class="row">
+                        Volume
+                        <input type="range" min="0" max="1" step="0.05" data-set="startVolume" data-number />
+                        <span data-percent="startVolume"></span>
+                    </label>
+                    <p class="muted">
+                        Only a visitor this browser has not seen — after that, their own. “Start as a first visit”
+                        below shows it.
+                    </p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Other sounds of the page</legend>
+                    <label class="row">
+                        A video or audio of the page
+                        <select data-media-choice>
+                            <option value="duck">Turns the radio down</option>
+                            <option value="pause">Has the radio silent</option>
+                            <option value="ignore">Leaves the radio alone</option>
+                        </select>
+                    </label>
+                    <audio controls src="../media/radio/campaigns/tropicorp-advertisement.mp3" data-pg-radio-media="duck"></audio>
+                    <p class="muted" data-media-note></p>
+                    <div class="actions">
+                        <button type="button" class="button secondary" aria-pressed="false" data-gate="duck">A voice assistant speaks</button>
+                        <button type="button" class="button secondary" aria-pressed="false" data-gate="hold">A call comes in</button>
+                        <p class="muted">
+                            duckRadio("assistant") turns it down while it speaks; holdRadio("call") has it silent,
+                            then back on air where the clock is.
+                        </p>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Start over</legend>
+                    <div class="actions">
+                        <button type="button" class="button secondary" data-forget="radio">Start as a first visit</button>
+                        <button type="button" class="button secondary" data-forget="all">Reset everything</button>
+                        <p class="muted">
+                            The first forgets the radio — on or off, station, mute, volume — and keeps these settings;
+                            the second forgets these too. Then the page reloads.
+                        </p>
+                    </div>
+                </fieldset>
+
+                <button type="button" class="button secondary" data-defaults>Back to the shop's settings</button>
+            </div>
 
             <h2>The stations</h2>
             <div class="stations">
@@ -71,6 +195,12 @@
                         </div>
                     </div>
                     <p>The shop's own station, and the one that plays first. Bright songs for browsing.</p>
+                    <ol class="songs">
+                        <li><span>City Sunshine</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Funshine</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Happy Whistling Ukulele</span><span class="artist">Rafael Krux</span></li>
+                        <li><span>Pickled Pink</span><span class="artist">Kevin MacLeod</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="corner-fm">Play Corner FM</button>
                 </article>
                 <article class="station" style="--station: #5b5bd6">
@@ -84,6 +214,12 @@
                         </div>
                     </div>
                     <p>Neon, palm trees and an empty highway. Best after dark.</p>
+                    <ol class="songs">
+                        <li><span>Soundtrack From the Starcourt Mall</span><span class="artist">Bryan Teoh</span></li>
+                        <li><span>3 am West End</span><span class="artist">statusq</span></li>
+                        <li><span>Chronos</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Circuit</span><span class="artist">FreePD</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="night-drive">Play Night Drive</button>
                 </article>
                 <article class="station" style="--station: #2f9e6e">
@@ -97,6 +233,12 @@
                         </div>
                     </div>
                     <p>Slow beats for a slow scroll. Nothing loud, nothing in a hurry.</p>
+                    <ol class="songs">
+                        <li><span>Study and Relax</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Be Chillin</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Sunday Dub</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Meditating Beat</span><span class="artist">Kevin MacLeod</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="palm-lounge">Play Palm Lounge</button>
                 </article>
                 <article class="station" style="--station: #ff7a59">
@@ -110,6 +252,12 @@
                         </div>
                     </div>
                     <p>Four on the floor for when the cart is filling up fast.</p>
+                    <ol class="songs">
+                        <li><span>Beat One</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Fireworks</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Blippy Trance</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Favorite</span><span class="artist">Alexander Nakarada</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="neon-beats">Play Neon Beats</button>
                 </article>
                 <article class="station" style="--station: #d4a24c">
@@ -123,6 +271,12 @@
                         </div>
                     </div>
                     <p>Brushes on the snare, a warm upright bass. A table by the window.</p>
+                    <ol class="songs">
+                        <li><span>Bass Meant Jazz</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>BeBop for Joey</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Flutey Jazz</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Martini Sunset</span><span class="artist">FreePD</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="coffee-jazz">Play Coffee Jazz</button>
                 </article>
                 <article class="station" style="--station: #1f6fb2">
@@ -136,6 +290,12 @@
                         </div>
                     </div>
                     <p>Kemençe, oud and tanbur on old records: the music of late Ottoman Istanbul.</p>
+                    <ol class="songs">
+                        <li><span>Hüseynî Saz Semaisi</span><span class="artist">Hafız Kemal Bey &amp; Hayriye Hanım</span></li>
+                        <li><span>Isfahan Gazel</span><span class="artist">Musullu Molla Osman &amp; Tanburi Cemil Bey</span></li>
+                        <li><span>Sivastopol Marşı</span><span class="artist">Rifat Bey</span></li>
+                        <li><span>Hoş Gelişler Ola</span><span class="artist">Unknown</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="makam-fm">Play Makam FM</button>
                 </article>
                 <article class="station" style="--station: #8c2f4f">
@@ -149,6 +309,12 @@
                         </div>
                     </div>
                     <p>Light and easy, like a Sunday in a little shop in Paris. Made for women's fashion.</p>
+                    <ol class="songs">
+                        <li><span>Champ de tournesol</span><span class="artist">Komiku</span></li>
+                        <li><span>Bleu</span><span class="artist">Komiku</span></li>
+                        <li><span>Pina Colada</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Relaxing Ballad</span><span class="artist">Alexander Nakarada</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="boutique">Play Boutique</button>
                 </article>
                 <article class="station" style="--station: #ef476f">
@@ -162,6 +328,12 @@
                         </div>
                     </div>
                     <p>Bouncy, silly and bright: for a toy shop, and for the little ones looking over your shoulder.</p>
+                    <ol class="songs">
+                        <li><span>My Giant Bunny Friend</span><span class="artist">Bryan Teoh</span></li>
+                        <li><span>Llama in Pajama</span><span class="artist">Rafael Krux</span></li>
+                        <li><span>Going Bananas</span><span class="artist">Bryan Teoh</span></li>
+                        <li><span>Spring Chicken</span><span class="artist">Bryan Teoh</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="toy-box">Play Toy Box</button>
                 </article>
                 <article class="station" style="--station: #0d3b4c">
@@ -175,6 +347,12 @@
                         </div>
                     </div>
                     <p>Oud, qanun and old Cairo records, between the spice stalls and the lanterns.</p>
+                    <ol class="songs">
+                        <li><span>The Desert</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Nomadic Sunset</span><span class="artist">Alexander Nakarada</span></li>
+                        <li><span>Aldahre Kata Awsali</span><span class="artist">Munira al-Mahdiyya</span></li>
+                        <li><span>Peşrev in Maqam Hijaz</span><span class="artist">Egypt, 1931</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="bazaar">Play Bazaar</button>
                 </article>
                 <article class="station" style="--station: #141414">
@@ -188,6 +366,12 @@
                         </div>
                     </div>
                     <p>Vivaldi, Chopin, Satie and Debussy: quiet and fine, for jewellery and watches.</p>
+                    <ol class="songs">
+                        <li><span>Spring: I. Allegro (Vivaldi)</span><span class="artist">The Modena Chamber Orchestra</span></li>
+                        <li><span>Waltz, Op. 64 No. 2 (Chopin)</span><span class="artist">Musopen</span></li>
+                        <li><span>Gymnopédie No. 1 (Satie)</span><span class="artist">Robin Alciatore</span></li>
+                        <li><span>Clair de lune (Debussy)</span><span class="artist">Laurens Goedhart</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="classic">Play Classic</button>
                 </article>
                 <article class="station" style="--station: #9ccc00">
@@ -201,6 +385,12 @@
                         </div>
                     </div>
                     <p>Fast and loud, for sportswear and the gym bag.</p>
+                    <ol class="songs">
+                        <li><span>Energizing</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Gotta Keep On Movin</span><span class="artist">Bryan Teoh</span></li>
+                        <li><span>Funky Energy Loop</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Hip Hop Driver</span><span class="artist">Frank Nora</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="pulse">Play Pulse</button>
                 </article>
                 <article class="station" style="--station: #c8102e">
@@ -214,459 +404,601 @@
                         </div>
                     </div>
                     <p>For the holidays and the big sale days: bells, cheer and a campaign or two.</p>
+                    <ol class="songs">
+                        <li><span>Deck the Halls</span><span class="artist">FreePD</span></li>
+                        <li><span>We Wish You a Merry Christmas</span><span class="artist">FreePD</span></li>
+                        <li><span>Holiday Weasel</span><span class="artist">Kevin MacLeod</span></li>
+                        <li><span>Celebration</span><span class="artist">Alexander Nakarada</span></li>
+                    </ol>
                     <button type="button" class="button secondary" data-play="holiday">Play Holiday</button>
                 </article>
             </div>
         </main>
 
-        <!-- The radio's options: read by the package as it loads. -->
-        <script type="application/json" data-pg-radio>
-        {
-            "stations": [
-                {
-                    "id": "corner-fm",
-                    "name": "Corner FM",
-                    "genre": "Feel-good pop",
-                    "logo": "../media/stations/corner-fm.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/corner-fm/city-sunshine.mp3",
-                            "title": "City Sunshine",
-                            "artist": "Kevin MacLeod",
-                            "duration": 185
-                        },
-                        {
-                            "src": "../media/radio/corner-fm/funshine.mp3",
-                            "title": "Funshine",
-                            "artist": "Kevin MacLeod",
-                            "duration": 165
-                        },
-                        {
-                            "src": "../media/radio/corner-fm/happy-whistling-ukulele.mp3",
-                            "title": "Happy Whistling Ukulele",
-                            "artist": "Rafael Krux",
-                            "duration": 123
-                        },
-                        {
-                            "src": "../media/radio/corner-fm/pickled-pink.mp3",
-                            "title": "Pickled Pink",
-                            "artist": "Kevin MacLeod",
-                            "duration": 175
-                        }
-                    ]
-                },
-                {
-                    "id": "night-drive",
-                    "name": "Night Drive",
-                    "genre": "Synthwave",
-                    "logo": "../media/stations/night-drive.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/night-drive/soundtrack-from-the-starcourt-mall.mp3",
-                            "title": "Soundtrack From the Starcourt Mall",
-                            "artist": "Bryan Teoh",
-                            "duration": 217
-                        },
-                        {
-                            "src": "../media/radio/night-drive/3-am-west-end.mp3",
-                            "title": "3 am West End",
-                            "artist": "statusq",
-                            "duration": 291
-                        },
-                        {
-                            "src": "../media/radio/night-drive/chronos.mp3",
-                            "title": "Chronos",
-                            "artist": "Alexander Nakarada",
-                            "duration": 129
-                        },
-                        {
-                            "src": "../media/radio/night-drive/circuit.mp3",
-                            "title": "Circuit",
-                            "artist": "FreePD",
-                            "duration": 180
-                        }
-                    ]
-                },
-                {
-                    "id": "palm-lounge",
-                    "name": "Palm Lounge",
-                    "genre": "Lo-fi & chill",
-                    "logo": "../media/stations/palm-lounge.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/palm-lounge/study-and-relax.mp3",
-                            "title": "Study and Relax",
-                            "artist": "Kevin MacLeod",
-                            "duration": 223
-                        },
-                        {
-                            "src": "../media/radio/palm-lounge/be-chillin.mp3",
-                            "title": "Be Chillin",
-                            "artist": "Alexander Nakarada",
-                            "duration": 203
-                        },
-                        {
-                            "src": "../media/radio/palm-lounge/sunday-dub.mp3",
-                            "title": "Sunday Dub",
-                            "artist": "Kevin MacLeod",
-                            "duration": 209
-                        },
-                        {
-                            "src": "../media/radio/palm-lounge/meditating-beat.mp3",
-                            "title": "Meditating Beat",
-                            "artist": "Kevin MacLeod",
-                            "duration": 157
-                        }
-                    ]
-                },
-                {
-                    "id": "neon-beats",
-                    "name": "Neon Beats",
-                    "genre": "Dance & electronic",
-                    "logo": "../media/stations/neon-beats.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/neon-beats/beat-one.mp3",
-                            "title": "Beat One",
-                            "artist": "Kevin MacLeod",
-                            "duration": 180
-                        },
-                        {
-                            "src": "../media/radio/neon-beats/fireworks.mp3",
-                            "title": "Fireworks",
-                            "artist": "Alexander Nakarada",
-                            "duration": 191
-                        },
-                        {
-                            "src": "../media/radio/neon-beats/blippy-trance.mp3",
-                            "title": "Blippy Trance",
-                            "artist": "Kevin MacLeod",
-                            "duration": 120
-                        },
-                        {
-                            "src": "../media/radio/neon-beats/favorite.mp3",
-                            "title": "Favorite",
-                            "artist": "Alexander Nakarada",
-                            "duration": 175
-                        }
-                    ]
-                },
-                {
-                    "id": "coffee-jazz",
-                    "name": "Coffee Jazz",
-                    "genre": "Jazz",
-                    "logo": "../media/stations/coffee-jazz.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/coffee-jazz/bass-meant-jazz.mp3",
-                            "title": "Bass Meant Jazz",
-                            "artist": "Kevin MacLeod",
-                            "duration": 280
-                        },
-                        {
-                            "src": "../media/radio/coffee-jazz/bebop-for-joey.mp3",
-                            "title": "BeBop for Joey",
-                            "artist": "Kevin MacLeod",
-                            "duration": 139
-                        },
-                        {
-                            "src": "../media/radio/coffee-jazz/flutey-jazz.mp3",
-                            "title": "Flutey Jazz",
-                            "artist": "Kevin MacLeod",
-                            "duration": 247
-                        },
-                        {
-                            "src": "../media/radio/coffee-jazz/martini-sunset.mp3",
-                            "title": "Martini Sunset",
-                            "artist": "FreePD",
-                            "duration": 174
-                        }
-                    ]
-                },
-                {
-                    "id": "makam-fm",
-                    "name": "Makam FM",
-                    "genre": "Turkish classical",
-                    "logo": "../media/stations/makam-fm.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/makam-fm/huseyni-saz-semaisi.mp3",
-                            "title": "Hüseynî Saz Semaisi",
-                            "artist": "Hafız Kemal Bey & Hayriye Hanım",
-                            "duration": 189
-                        },
-                        {
-                            "src": "../media/radio/makam-fm/isfahan-gazel.mp3",
-                            "title": "Isfahan Gazel",
-                            "artist": "Musullu Molla Osman & Tanburi Cemil Bey",
-                            "duration": 219
-                        },
-                        {
-                            "src": "../media/radio/makam-fm/sivastopol-marsi.mp3",
-                            "title": "Sivastopol Marşı",
-                            "artist": "Rifat Bey",
-                            "duration": 192
-                        },
-                        {
-                            "src": "../media/radio/makam-fm/hos-gelisler-ola.mp3",
-                            "title": "Hoş Gelişler Ola",
-                            "artist": "Unknown",
-                            "duration": 81
-                        }
-                    ]
-                },
-                {
-                    "id": "boutique",
-                    "name": "Boutique",
-                    "genre": "Soft pop & café",
-                    "logo": "../media/stations/boutique.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/boutique/champ-de-tournesol.mp3",
-                            "title": "Champ de tournesol",
-                            "artist": "Komiku",
-                            "duration": 118
-                        },
-                        {
-                            "src": "../media/radio/boutique/bleu.mp3",
-                            "title": "Bleu",
-                            "artist": "Komiku",
-                            "duration": 211
-                        },
-                        {
-                            "src": "../media/radio/boutique/pina-colada.mp3",
-                            "title": "Pina Colada",
-                            "artist": "Alexander Nakarada",
-                            "duration": 164
-                        },
-                        {
-                            "src": "../media/radio/boutique/relaxing-ballad.mp3",
-                            "title": "Relaxing Ballad",
-                            "artist": "Alexander Nakarada",
-                            "duration": 209
-                        }
-                    ]
-                },
-                {
-                    "id": "toy-box",
-                    "name": "Toy Box",
-                    "genre": "Playful",
-                    "logo": "../media/stations/toy-box.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/toy-box/my-giant-bunny-friend.mp3",
-                            "title": "My Giant Bunny Friend",
-                            "artist": "Bryan Teoh",
-                            "duration": 165
-                        },
-                        {
-                            "src": "../media/radio/toy-box/llama-in-pajama.mp3",
-                            "title": "Llama in Pajama",
-                            "artist": "Rafael Krux",
-                            "duration": 97
-                        },
-                        {
-                            "src": "../media/radio/toy-box/going-bananas.mp3",
-                            "title": "Going Bananas",
-                            "artist": "Bryan Teoh",
-                            "duration": 141
-                        },
-                        {
-                            "src": "../media/radio/toy-box/spring-chicken.mp3",
-                            "title": "Spring Chicken",
-                            "artist": "Bryan Teoh",
-                            "duration": 167
-                        }
-                    ]
-                },
-                {
-                    "id": "bazaar",
-                    "name": "Bazaar",
-                    "genre": "Arabic melodies",
-                    "logo": "../media/stations/bazaar.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/bazaar/the-desert.mp3",
-                            "title": "The Desert",
-                            "artist": "Alexander Nakarada",
-                            "duration": 130
-                        },
-                        {
-                            "src": "../media/radio/bazaar/nomadic-sunset.mp3",
-                            "title": "Nomadic Sunset",
-                            "artist": "Alexander Nakarada",
-                            "duration": 191
-                        },
-                        {
-                            "src": "../media/radio/bazaar/aldahre-kata-awsali.mp3",
-                            "title": "Aldahre Kata Awsali",
-                            "artist": "Munira al-Mahdiyya",
-                            "duration": 190
-                        },
-                        {
-                            "src": "../media/radio/bazaar/pesrev-hicaz.mp3",
-                            "title": "Peşrev in Maqam Hijaz",
-                            "artist": "Egypt, 1931",
-                            "duration": 218
-                        }
-                    ]
-                },
-                {
-                    "id": "classic",
-                    "name": "Classic",
-                    "genre": "Classical",
-                    "logo": "../media/stations/classic.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/classic/vivaldi-spring-allegro.mp3",
-                            "title": "Spring: I. Allegro (Vivaldi)",
-                            "artist": "The Modena Chamber Orchestra",
-                            "duration": 214
-                        },
-                        {
-                            "src": "../media/radio/classic/chopin-waltz-op-64-no-2.mp3",
-                            "title": "Waltz, Op. 64 No. 2 (Chopin)",
-                            "artist": "Musopen",
-                            "duration": 230
-                        },
-                        {
-                            "src": "../media/radio/classic/satie-gymnopedie-no-1.mp3",
-                            "title": "Gymnopédie No. 1 (Satie)",
-                            "artist": "Robin Alciatore",
-                            "duration": 184
-                        },
-                        {
-                            "src": "../media/radio/classic/debussy-clair-de-lune.mp3",
-                            "title": "Clair de lune (Debussy)",
-                            "artist": "Laurens Goedhart",
-                            "duration": 304
-                        }
-                    ]
-                },
-                {
-                    "id": "pulse",
-                    "name": "Pulse",
-                    "genre": "Workout",
-                    "logo": "../media/stations/pulse.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/pulse/energizing.mp3",
-                            "title": "Energizing",
-                            "artist": "Kevin MacLeod",
-                            "duration": 133
-                        },
-                        {
-                            "src": "../media/radio/pulse/gotta-keep-on-movin.mp3",
-                            "title": "Gotta Keep On Movin",
-                            "artist": "Bryan Teoh",
-                            "duration": 144
-                        },
-                        {
-                            "src": "../media/radio/pulse/funky-energy-loop.mp3",
-                            "title": "Funky Energy Loop",
-                            "artist": "Kevin MacLeod",
-                            "duration": 202
-                        },
-                        {
-                            "src": "../media/radio/pulse/hip-hop-driver.mp3",
-                            "title": "Hip Hop Driver",
-                            "artist": "Frank Nora",
-                            "duration": 107
-                        }
-                    ]
-                },
-                {
-                    "id": "holiday",
-                    "name": "Holiday",
-                    "genre": "Festive",
-                    "logo": "../media/stations/holiday.svg",
-                    "songs": [
-                        {
-                            "src": "../media/radio/holiday/deck-the-halls.mp3",
-                            "title": "Deck the Halls",
-                            "artist": "FreePD",
-                            "duration": 107
-                        },
-                        {
-                            "src": "../media/radio/holiday/we-wish-you-a-merry-christmas.mp3",
-                            "title": "We Wish You a Merry Christmas",
-                            "artist": "FreePD",
-                            "duration": 87
-                        },
-                        {
-                            "src": "../media/radio/holiday/holiday-weasel.mp3",
-                            "title": "Holiday Weasel",
-                            "artist": "Kevin MacLeod",
-                            "duration": 85
-                        },
-                        {
-                            "src": "../media/radio/holiday/celebration.mp3",
-                            "title": "Celebration",
-                            "artist": "Alexander Nakarada",
-                            "duration": 143
-                        }
-                    ]
-                }
-            ],
-            "defaultStation": "corner-fm",
-            "jingles": [
-                {
-                    "src": "../media/radio/jingles/cha-cha-ender.mp3",
-                    "title": "Cha-Cha Ender",
-                    "artist": "FreePD",
-                    "duration": 5
-                },
-                {
-                    "src": "../media/radio/jingles/quick-metal-riff.mp3",
-                    "title": "Quick Metal Riff",
-                    "artist": "Brett VanDonsel",
-                    "duration": 7
-                }
-            ],
-            "campaigns": [
-                {
-                    "src": "../media/radio/campaigns/pulsefuel-gummies.mp3",
-                    "title": "PulseFuel Gummies",
-                    "duration": 46
-                },
-                {
-                    "src": "../media/radio/campaigns/tropicorp-advertisement.mp3",
-                    "title": "Tropicorp",
-                    "duration": 38
-                }
-            ],
-            "startOn": true,
-            "version": "1-static"
-        }
+        <!-- The stations, jingles and campaigns. A page with no settings of its
+             own could hand them to the radio as they are: the same JSON in a
+             <script type="application/json" data-pg-radio>, and no script. -->
+        <script type="application/json" id="radio-data">
+            {
+                "stations": [
+                    {
+                        "id": "corner-fm",
+                        "name": "Corner FM",
+                        "genre": "Feel-good pop",
+                        "logo": "../media/stations/corner-fm.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/corner-fm/city-sunshine.mp3",
+                                "title": "City Sunshine",
+                                "artist": "Kevin MacLeod",
+                                "duration": 185
+                            },
+                            {
+                                "src": "../media/radio/corner-fm/funshine.mp3",
+                                "title": "Funshine",
+                                "artist": "Kevin MacLeod",
+                                "duration": 165
+                            },
+                            {
+                                "src": "../media/radio/corner-fm/happy-whistling-ukulele.mp3",
+                                "title": "Happy Whistling Ukulele",
+                                "artist": "Rafael Krux",
+                                "duration": 123
+                            },
+                            {
+                                "src": "../media/radio/corner-fm/pickled-pink.mp3",
+                                "title": "Pickled Pink",
+                                "artist": "Kevin MacLeod",
+                                "duration": 175
+                            }
+                        ]
+                    },
+                    {
+                        "id": "night-drive",
+                        "name": "Night Drive",
+                        "genre": "Synthwave",
+                        "logo": "../media/stations/night-drive.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/night-drive/soundtrack-from-the-starcourt-mall.mp3",
+                                "title": "Soundtrack From the Starcourt Mall",
+                                "artist": "Bryan Teoh",
+                                "duration": 217
+                            },
+                            {
+                                "src": "../media/radio/night-drive/3-am-west-end.mp3",
+                                "title": "3 am West End",
+                                "artist": "statusq",
+                                "duration": 291
+                            },
+                            {
+                                "src": "../media/radio/night-drive/chronos.mp3",
+                                "title": "Chronos",
+                                "artist": "Alexander Nakarada",
+                                "duration": 129
+                            },
+                            {
+                                "src": "../media/radio/night-drive/circuit.mp3",
+                                "title": "Circuit",
+                                "artist": "FreePD",
+                                "duration": 180
+                            }
+                        ]
+                    },
+                    {
+                        "id": "palm-lounge",
+                        "name": "Palm Lounge",
+                        "genre": "Lo-fi & chill",
+                        "logo": "../media/stations/palm-lounge.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/palm-lounge/study-and-relax.mp3",
+                                "title": "Study and Relax",
+                                "artist": "Kevin MacLeod",
+                                "duration": 223
+                            },
+                            {
+                                "src": "../media/radio/palm-lounge/be-chillin.mp3",
+                                "title": "Be Chillin",
+                                "artist": "Alexander Nakarada",
+                                "duration": 203
+                            },
+                            {
+                                "src": "../media/radio/palm-lounge/sunday-dub.mp3",
+                                "title": "Sunday Dub",
+                                "artist": "Kevin MacLeod",
+                                "duration": 209
+                            },
+                            {
+                                "src": "../media/radio/palm-lounge/meditating-beat.mp3",
+                                "title": "Meditating Beat",
+                                "artist": "Kevin MacLeod",
+                                "duration": 157
+                            }
+                        ]
+                    },
+                    {
+                        "id": "neon-beats",
+                        "name": "Neon Beats",
+                        "genre": "Dance & electronic",
+                        "logo": "../media/stations/neon-beats.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/neon-beats/beat-one.mp3",
+                                "title": "Beat One",
+                                "artist": "Kevin MacLeod",
+                                "duration": 180
+                            },
+                            {
+                                "src": "../media/radio/neon-beats/fireworks.mp3",
+                                "title": "Fireworks",
+                                "artist": "Alexander Nakarada",
+                                "duration": 191
+                            },
+                            {
+                                "src": "../media/radio/neon-beats/blippy-trance.mp3",
+                                "title": "Blippy Trance",
+                                "artist": "Kevin MacLeod",
+                                "duration": 120
+                            },
+                            {
+                                "src": "../media/radio/neon-beats/favorite.mp3",
+                                "title": "Favorite",
+                                "artist": "Alexander Nakarada",
+                                "duration": 175
+                            }
+                        ]
+                    },
+                    {
+                        "id": "coffee-jazz",
+                        "name": "Coffee Jazz",
+                        "genre": "Jazz",
+                        "logo": "../media/stations/coffee-jazz.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/coffee-jazz/bass-meant-jazz.mp3",
+                                "title": "Bass Meant Jazz",
+                                "artist": "Kevin MacLeod",
+                                "duration": 280
+                            },
+                            {
+                                "src": "../media/radio/coffee-jazz/bebop-for-joey.mp3",
+                                "title": "BeBop for Joey",
+                                "artist": "Kevin MacLeod",
+                                "duration": 139
+                            },
+                            {
+                                "src": "../media/radio/coffee-jazz/flutey-jazz.mp3",
+                                "title": "Flutey Jazz",
+                                "artist": "Kevin MacLeod",
+                                "duration": 247
+                            },
+                            {
+                                "src": "../media/radio/coffee-jazz/martini-sunset.mp3",
+                                "title": "Martini Sunset",
+                                "artist": "FreePD",
+                                "duration": 174
+                            }
+                        ]
+                    },
+                    {
+                        "id": "makam-fm",
+                        "name": "Makam FM",
+                        "genre": "Turkish classical",
+                        "logo": "../media/stations/makam-fm.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/makam-fm/huseyni-saz-semaisi.mp3",
+                                "title": "Hüseynî Saz Semaisi",
+                                "artist": "Hafız Kemal Bey & Hayriye Hanım",
+                                "duration": 189
+                            },
+                            {
+                                "src": "../media/radio/makam-fm/isfahan-gazel.mp3",
+                                "title": "Isfahan Gazel",
+                                "artist": "Musullu Molla Osman & Tanburi Cemil Bey",
+                                "duration": 219
+                            },
+                            {
+                                "src": "../media/radio/makam-fm/sivastopol-marsi.mp3",
+                                "title": "Sivastopol Marşı",
+                                "artist": "Rifat Bey",
+                                "duration": 192
+                            },
+                            {
+                                "src": "../media/radio/makam-fm/hos-gelisler-ola.mp3",
+                                "title": "Hoş Gelişler Ola",
+                                "artist": "Unknown",
+                                "duration": 81
+                            }
+                        ]
+                    },
+                    {
+                        "id": "boutique",
+                        "name": "Boutique",
+                        "genre": "Soft pop & café",
+                        "logo": "../media/stations/boutique.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/boutique/champ-de-tournesol.mp3",
+                                "title": "Champ de tournesol",
+                                "artist": "Komiku",
+                                "duration": 118
+                            },
+                            {
+                                "src": "../media/radio/boutique/bleu.mp3",
+                                "title": "Bleu",
+                                "artist": "Komiku",
+                                "duration": 211
+                            },
+                            {
+                                "src": "../media/radio/boutique/pina-colada.mp3",
+                                "title": "Pina Colada",
+                                "artist": "Alexander Nakarada",
+                                "duration": 164
+                            },
+                            {
+                                "src": "../media/radio/boutique/relaxing-ballad.mp3",
+                                "title": "Relaxing Ballad",
+                                "artist": "Alexander Nakarada",
+                                "duration": 209
+                            }
+                        ]
+                    },
+                    {
+                        "id": "toy-box",
+                        "name": "Toy Box",
+                        "genre": "Playful",
+                        "logo": "../media/stations/toy-box.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/toy-box/my-giant-bunny-friend.mp3",
+                                "title": "My Giant Bunny Friend",
+                                "artist": "Bryan Teoh",
+                                "duration": 165
+                            },
+                            {
+                                "src": "../media/radio/toy-box/llama-in-pajama.mp3",
+                                "title": "Llama in Pajama",
+                                "artist": "Rafael Krux",
+                                "duration": 97
+                            },
+                            {
+                                "src": "../media/radio/toy-box/going-bananas.mp3",
+                                "title": "Going Bananas",
+                                "artist": "Bryan Teoh",
+                                "duration": 141
+                            },
+                            {
+                                "src": "../media/radio/toy-box/spring-chicken.mp3",
+                                "title": "Spring Chicken",
+                                "artist": "Bryan Teoh",
+                                "duration": 167
+                            }
+                        ]
+                    },
+                    {
+                        "id": "bazaar",
+                        "name": "Bazaar",
+                        "genre": "Arabic melodies",
+                        "logo": "../media/stations/bazaar.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/bazaar/the-desert.mp3",
+                                "title": "The Desert",
+                                "artist": "Alexander Nakarada",
+                                "duration": 130
+                            },
+                            {
+                                "src": "../media/radio/bazaar/nomadic-sunset.mp3",
+                                "title": "Nomadic Sunset",
+                                "artist": "Alexander Nakarada",
+                                "duration": 191
+                            },
+                            {
+                                "src": "../media/radio/bazaar/aldahre-kata-awsali.mp3",
+                                "title": "Aldahre Kata Awsali",
+                                "artist": "Munira al-Mahdiyya",
+                                "duration": 190
+                            },
+                            {
+                                "src": "../media/radio/bazaar/pesrev-hicaz.mp3",
+                                "title": "Peşrev in Maqam Hijaz",
+                                "artist": "Egypt, 1931",
+                                "duration": 218
+                            }
+                        ]
+                    },
+                    {
+                        "id": "classic",
+                        "name": "Classic",
+                        "genre": "Classical",
+                        "logo": "../media/stations/classic.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/classic/vivaldi-spring-allegro.mp3",
+                                "title": "Spring: I. Allegro (Vivaldi)",
+                                "artist": "The Modena Chamber Orchestra",
+                                "duration": 214
+                            },
+                            {
+                                "src": "../media/radio/classic/chopin-waltz-op-64-no-2.mp3",
+                                "title": "Waltz, Op. 64 No. 2 (Chopin)",
+                                "artist": "Musopen",
+                                "duration": 230
+                            },
+                            {
+                                "src": "../media/radio/classic/satie-gymnopedie-no-1.mp3",
+                                "title": "Gymnopédie No. 1 (Satie)",
+                                "artist": "Robin Alciatore",
+                                "duration": 184
+                            },
+                            {
+                                "src": "../media/radio/classic/debussy-clair-de-lune.mp3",
+                                "title": "Clair de lune (Debussy)",
+                                "artist": "Laurens Goedhart",
+                                "duration": 304
+                            }
+                        ]
+                    },
+                    {
+                        "id": "pulse",
+                        "name": "Pulse",
+                        "genre": "Workout",
+                        "logo": "../media/stations/pulse.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/pulse/energizing.mp3",
+                                "title": "Energizing",
+                                "artist": "Kevin MacLeod",
+                                "duration": 133
+                            },
+                            {
+                                "src": "../media/radio/pulse/gotta-keep-on-movin.mp3",
+                                "title": "Gotta Keep On Movin",
+                                "artist": "Bryan Teoh",
+                                "duration": 144
+                            },
+                            {
+                                "src": "../media/radio/pulse/funky-energy-loop.mp3",
+                                "title": "Funky Energy Loop",
+                                "artist": "Kevin MacLeod",
+                                "duration": 202
+                            },
+                            {
+                                "src": "../media/radio/pulse/hip-hop-driver.mp3",
+                                "title": "Hip Hop Driver",
+                                "artist": "Frank Nora",
+                                "duration": 107
+                            }
+                        ]
+                    },
+                    {
+                        "id": "holiday",
+                        "name": "Holiday",
+                        "genre": "Festive",
+                        "logo": "../media/stations/holiday.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/holiday/deck-the-halls.mp3",
+                                "title": "Deck the Halls",
+                                "artist": "FreePD",
+                                "duration": 107
+                            },
+                            {
+                                "src": "../media/radio/holiday/we-wish-you-a-merry-christmas.mp3",
+                                "title": "We Wish You a Merry Christmas",
+                                "artist": "FreePD",
+                                "duration": 87
+                            },
+                            {
+                                "src": "../media/radio/holiday/holiday-weasel.mp3",
+                                "title": "Holiday Weasel",
+                                "artist": "Kevin MacLeod",
+                                "duration": 85
+                            },
+                            {
+                                "src": "../media/radio/holiday/celebration.mp3",
+                                "title": "Celebration",
+                                "artist": "Alexander Nakarada",
+                                "duration": 143
+                            }
+                        ]
+                    }
+                ],
+                "jingles": [
+                    {
+                        "src": "../media/radio/jingles/cha-cha-ender.mp3",
+                        "title": "Cha-Cha Ender",
+                        "artist": "FreePD",
+                        "duration": 5
+                    },
+                    {
+                        "src": "../media/radio/jingles/quick-metal-riff.mp3",
+                        "title": "Quick Metal Riff",
+                        "artist": "Brett VanDonsel",
+                        "duration": 7
+                    }
+                ],
+                "campaigns": [
+                    {
+                        "src": "../media/radio/campaigns/pulsefuel-gummies.mp3",
+                        "title": "PulseFuel Gummies",
+                        "text": "A spoken advert for made-up energy gummies.",
+                        "duration": 46
+                    },
+                    {
+                        "src": "../media/radio/campaigns/tropicorp-advertisement.mp3",
+                        "title": "Tropicorp",
+                        "text": "A tongue-in-cheek advert for a made-up company, with music.",
+                        "duration": 38
+                    }
+                ]
+            }
         </script>
         <script type="module">
-            // The same module the JSON started: its controls, from code.
-            import { playRadio, stopRadio, muteRadio, nextStation, openRadio, getRadioState, skipToBreak } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.1/dist/index.js";
+            import {
+                initRadio,
+                openRadio,
+                playRadio,
+                getRadioState,
+                skipToBreak,
+                duckRadio,
+                holdRadio,
+            } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/dist/index.js";
 
-            const now = document.querySelector("[data-now]");
-            const mute = document.querySelector('[data-action="mute"]');
-            const show = (s) => {
-                const station = document.querySelector(`[data-play="${s.station}"]`)?.closest(".station")?.querySelector("h3")?.textContent ?? s.station;
-                const what = s.kind === "campaign" ? "Campaign" : s.kind === "jingle" ? "Station call" : s.song?.title;
-                now.textContent = s.on ? `${station}${what ? " — " + what : ""}${s.muted ? " (muted)" : ""}` : "Off";
-                mute.textContent = s.muted ? "Unmute" : "Mute";
+            const data = JSON.parse(document.getElementById("radio-data").textContent);
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => [...document.querySelectorAll(s)];
+
+            // --- The settings: kept in this browser, on air at once. ---
+            const KEY = "pg-example-radio-settings";
+            const shopDefaults = {
+                target: "all",
+                campaignMode: "duck",
+                campaignEvery: 3,
+                jingleEvery: 2,
+                duck: 0.2,
+                campaigns: data.campaigns.map((c) => c.src),
+                startOn: true,
+                startVolume: 0.8,
             };
-            show(getRadioState());
-            addEventListener("pg-radio:change", (e) => show(e.detail));
+            let s = shopDefaults;
+            try {
+                s = { ...shopDefaults, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+            } catch {}
 
-            const actions = {
-                open: openRadio,
-                next: () => nextStation(),
-                mute: () => muteRadio(!getRadioState().muted),
-                stop: stopRadio,
-                campaign: () => skipToBreak("campaign"),
-                forget: () => {
-                    localStorage.removeItem("pg-radio");
+            function options(s) {
+                const rules = {
+                    campaigns: data.campaigns.filter((c) => s.campaigns.includes(c.src)),
+                    campaignMode: s.campaignMode,
+                    campaignEvery: s.campaignEvery,
+                    jingleEvery: s.jingleEvery,
+                };
+                const all = s.target === "all";
+                return {
+                    // One station: its own rules; every station: the radio's.
+                    stations: all ? data.stations : data.stations.map((st) => (st.id === s.target ? { ...st, ...rules } : st)),
+                    defaultStation: "corner-fm",
+                    jingles: data.jingles,
+                    ...(all
+                        ? rules
+                        : { campaigns: data.campaigns, campaignMode: shopDefaults.campaignMode, campaignEvery: shopDefaults.campaignEvery, jingleEvery: shopDefaults.jingleEvery }),
+                    duck: s.duck,
+                    startOn: s.startOn,
+                    startVolume: s.startVolume,
+                    // Change it when the stations change: everyone starts on the default again.
+                    version: "1-static",
+                };
+            }
+
+            function set(change) {
+                s = { ...s, ...change };
+                try {
+                    localStorage.setItem(KEY, JSON.stringify(s));
+                } catch {}
+                note = "";
+                paintSettings();
+                initRadio(options(s));
+            }
+
+            function paintSettings() {
+                $('[data-set="target"]').value = s.target;
+                for (const r of $$('[data-set="campaignMode"]')) r.checked = r.value === s.campaignMode;
+                $('[data-set="campaignEvery"]').value = String(s.campaignEvery);
+                $('[data-set="jingleEvery"]').value = String(s.jingleEvery);
+                $('[data-set="duck"]').value = String(s.duck);
+                $('[data-percent="duck"]').textContent = Math.round(s.duck * 100) + "%";
+                $("[data-duck-box]").disabled = s.campaignMode !== "duck";
+                for (const c of $$("[data-campaign]")) c.checked = s.campaigns.includes(c.dataset.campaign);
+                for (const r of $$('[data-set="startOn"]')) r.checked = (r.value === "on") === s.startOn;
+                $('[data-set="startVolume"]').value = String(s.startVolume);
+                $('[data-percent="startVolume"]').textContent = Math.round(s.startVolume * 100) + "%";
+            }
+
+            for (const el of $$("[data-set]"))
+                el.addEventListener(el.type === "range" ? "input" : "change", () => {
+                    const key = el.dataset.set;
+                    const value = key === "startOn" ? el.value === "on" : "number" in el.dataset ? Number(el.value) : el.value;
+                    set({ [key]: value });
+                });
+            for (const c of $$("[data-campaign]"))
+                c.addEventListener("change", () =>
+                    set({ campaigns: c.checked ? [...s.campaigns, c.dataset.campaign] : s.campaigns.filter((x) => x !== c.dataset.campaign) }),
+                );
+            $("[data-defaults]").addEventListener("click", () => set(shopDefaults));
+
+            // --- On air. ---
+            const KIND = { song: "Song", jingle: "Jingle", campaign: "Campaign" };
+            let note = "";
+            let radio = getRadioState();
+            const name = (id) => data.stations.find((st) => st.id === id)?.name ?? id;
+            function paintRadio() {
+                $("[data-now]").textContent = radio.on ? name(radio.station) + (radio.song ? " — " + radio.song.title : "") : "Off";
+                const kind = $("[data-tag-kind]");
+                kind.hidden = !(radio.on && radio.kind);
+                kind.textContent = KIND[radio.kind] ?? "";
+                kind.dataset.kind = radio.kind ?? "";
+                $("[data-tag-muted]").hidden = !radio.muted;
+                $("[data-tag-held]").hidden = !radio.held;
+                for (const b of $$("[data-skip]")) b.disabled = !radio.on;
+                $("[data-note]").textContent =
+                    note || (radio.on ? "4 seconds before it — on this page only; a reload puts it back on the shared clock." : "Turn the radio on first.");
+            }
+            let station = radio.station;
+            addEventListener("pg-radio:change", (e) => {
+                radio = e.detail;
+                if (radio.station !== station) {
+                    station = radio.station;
+                    note = "";
+                }
+                paintRadio();
+            });
+            // Waiting for a song to end takes minutes: jump to just before the break.
+            for (const b of $$("[data-skip]"))
+                b.addEventListener("click", () => {
+                    const kind = b.dataset.skip;
+                    note = skipToBreak(kind) ? "" : name(radio.station) + " has no " + kind + "s with these settings.";
+                    paintRadio();
+                });
+            $('[data-action="open"]').addEventListener("click", openRadio);
+            for (const b of $$("[data-play]")) b.addEventListener("click", () => playRadio(b.dataset.play));
+
+            // --- The page's own sounds. ---
+            const audio = $("audio[data-pg-radio-media]");
+            const mediaChoice = $("[data-media-choice]");
+            const paintMedia = () => {
+                audio.setAttribute("data-pg-radio-media", mediaChoice.value);
+                $("[data-media-note]").textContent =
+                    'Play it while the radio is on. Marked data-pg-radio-media="' + mediaChoice.value + '"; with no mark, it turns the radio down.';
+            };
+            mediaChoice.addEventListener("change", paintMedia);
+            const gates = { duck: (on) => duckRadio("assistant", on), hold: (on) => holdRadio("call", on) };
+            const words = { duck: ["A voice assistant speaks", "The assistant is done"], hold: ["A call comes in", "The call ends"] };
+            for (const b of $$("[data-gate]"))
+                b.addEventListener("click", () => {
+                    const on = b.getAttribute("aria-pressed") !== "true";
+                    gates[b.dataset.gate](on);
+                    b.setAttribute("aria-pressed", String(on));
+                    b.textContent = words[b.dataset.gate][on ? 1 : 0];
+                });
+
+            // --- Start over. ---
+            for (const b of $$("[data-forget]"))
+                b.addEventListener("click", () => {
+                    try {
+                        localStorage.removeItem("pg-radio");
+                        if (b.dataset.forget === "all") localStorage.removeItem(KEY);
+                    } catch {}
                     location.reload();
-                },
-            };
-            for (const b of document.querySelectorAll("[data-action]")) b.addEventListener("click", () => actions[b.dataset.action]());
-            for (const b of document.querySelectorAll("[data-play]")) b.addEventListener("click", () => playRadio(b.dataset.play));
+                });
+
+            paintSettings();
+            paintMedia();
+            initRadio(options(s));
+            radio = getRadioState();
+            station = radio.station;
+            paintRadio();
         </script>
         <script>
             // The colour-scheme switch: one choice for every example, kept in this

@@ -34,7 +34,7 @@ const KEY = "pg-radio";
 const EVENT = "pg-radio:change";
 let options;
 let programmes = new Map();
-let state = { on: false, muted: false, volume: 0.8, station: "", song: null, kind: null, blocked: false };
+let state = { on: false, muted: false, volume: 0.8, station: "", song: null, kind: null, blocked: false, held: false };
 let music;
 let overlay;
 let next = null;
@@ -42,7 +42,10 @@ let playing = null;
 let overlayOn = false;
 // Seconds this page's clock runs ahead: only skipToBreak moves it.
 let ahead = 0;
-const videos = new Set();
+// What turns the radio down, and what has it silent: the page's own media,
+// and names given to duckRadio / holdRadio.
+const ducks = new Set();
+const holds = new Set();
 function load() {
     try {
         const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -184,7 +187,7 @@ function play(el) {
 }
 /** On air, where the station's clock is now. */
 function tune() {
-    if (!state.on || state.muted)
+    if (!state.on || state.muted || state.held)
         return;
     const { index, offset } = locate(state.station);
     start(index, offset);
@@ -226,7 +229,7 @@ function onTime() {
 let ramp = 0;
 /** The music's volume: lower under a campaign or a video of the page. */
 function level(now = false) {
-    const target = state.volume * (overlayOn || videos.size ? options.duck : 1);
+    const target = state.volume * (overlayOn || ducks.size ? options.duck : 1);
     overlay.volume = state.volume;
     clearInterval(ramp);
     if (now) {
@@ -243,16 +246,37 @@ function level(now = false) {
             music.volume = Math.min(1, Math.max(0, music.volume + step));
     }, 40);
 }
-// A sounding video or audio of the page turns the radio down.
+/*
+ * A sounding video or audio of the page turns the radio down — or, marked
+ * data-pg-radio-media="pause", has it silent until it stops; "ignore", leaves
+ * it alone.
+ */
 function watchMedia(e) {
     const el = e.target;
     if (!(el instanceof HTMLMediaElement) || el === music || el === overlay)
         return;
-    const sounding = !el.paused && !el.ended && !el.muted && el.volume > 0;
+    const how = el.getAttribute("data-pg-radio-media");
+    const sounding = how !== "ignore" && !el.paused && !el.ended && !el.muted && el.volume > 0;
+    ducks.delete(el);
+    holds.delete(el);
     if (sounding)
-        videos.add(el);
-    else
-        videos.delete(el);
+        (how === "pause" ? holds : ducks).add(el);
+    quiet();
+}
+/** After a duck or a hold comes or goes: the radio's loudness, and whether it sounds at all. */
+function quiet() {
+    if (!options)
+        return;
+    const held = holds.size > 0;
+    if (held !== state.held) {
+        state.held = held;
+        // Silent: stopped, as muted. Free again: on air where the clock is now.
+        if (held)
+            stopSound();
+        else
+            tune();
+        render();
+    }
     level();
 }
 // --- Static between stations ---------------------------------------------
@@ -467,7 +491,7 @@ function render() {
         return;
     const L = options.labels;
     const s = station(state.station);
-    const mode = !state.on ? "off" : state.blocked ? "blocked" : state.muted ? "muted" : "on";
+    const mode = !state.on ? "off" : state.blocked ? "blocked" : state.muted ? "muted" : state.held ? "held" : "on";
     root.dataset.pgRadioState = mode;
     button.innerHTML = "";
     // Off: ⊘ and, under it, "Radio".
@@ -593,6 +617,8 @@ export function initRadio(opts) {
     state.on = saved.on ?? options.startOn;
     state.muted = !!saved.muted;
     state.volume = typeof saved.volume === "number" ? Math.min(1, Math.max(0, saved.volume)) : options.startVolume;
+    // holdRadio called before the radio was set up: it counts from the start.
+    state.held = holds.size > 0;
     mount();
     hookSession();
     render();
@@ -655,6 +681,33 @@ export function nextStation(step = 1) {
     const ids = options.stations.map((s) => s.id);
     const at = ids.indexOf(state.station);
     playRadio(ids[(at + step + ids.length) % ids.length]);
+}
+/**
+ * Turns the radio down while something of yours speaks — duckRadio("assistant")
+ * on, duckRadio("assistant", false) off. Any number at once, by name; the radio
+ * comes back up when the last one is off. For the page's own <video> and
+ * <audio> there is nothing to call: they do it by themselves.
+ */
+export function duckRadio(name, on = true) {
+    if (on)
+        ducks.add(name);
+    else
+        ducks.delete(name);
+    if (options)
+        level();
+}
+/**
+ * Has the radio silent while something of yours needs the room — a voice
+ * assistant, a call. holdRadio("assistant") on, holdRadio("assistant", false)
+ * off; when the last one is off, it is back on air where the clock is. The
+ * visitor's own setting (on, off, muted) is untouched.
+ */
+export function holdRadio(name, on = true) {
+    if (on)
+        holds.add(name);
+    else
+        holds.delete(name);
+    quiet();
 }
 export function openRadio() {
     if (wheel)

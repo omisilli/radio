@@ -672,6 +672,14 @@ main {
     padding-top: 0.75rem;
     border-top: 1px solid var(--line);
 }
+.radio-settings audio {
+    width: 100%;
+}
+.radio-settings .button[aria-pressed="true"] {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
 .radio-settings .actions {
     display: flex;
     flex-wrap: wrap;

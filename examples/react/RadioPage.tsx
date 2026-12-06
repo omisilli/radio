@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getRadioState, openRadio, skipToBreak, type RadioState } from "@plusguard/radio";
+import { duckRadio, getRadioState, holdRadio, openRadio, skipToBreak, type RadioState } from "@plusguard/radio";
 import { campaigns } from "./data";
 import { applyRadioSettings, forgetRadio, loadRadioSettings, radioStations, shopDefaults, type RadioSettings } from "./radio";
 
@@ -20,6 +20,76 @@ function useRadioState() {
         return () => removeEventListener("pg-radio:change", on);
     }, []);
     return state;
+}
+
+// The page's own sounds, to see the radio step back: a stand-in for a product
+// video's sound, and two of a site's own — a voice assistant, a call.
+const MEDIA = [
+    ["duck", "Turns the radio down"],
+    ["pause", "Has the radio silent"],
+    ["ignore", "Leaves the radio alone"],
+] as const;
+
+function PageSounds() {
+    const [media, setMedia] = useState<(typeof MEDIA)[number][0]>("duck");
+    const [ducking, setDucking] = useState(false);
+    const [holding, setHolding] = useState(false);
+    // Leaving the page lets go: the radio is not left down or silent.
+    useEffect(
+        () => () => {
+            duckRadio("assistant", false);
+            holdRadio("call", false);
+        },
+        [],
+    );
+    return (
+        <fieldset>
+            <legend>Other sounds of the page</legend>
+            <label className="row">
+                A video or audio of the page
+                <select value={media} onChange={(e) => setMedia(e.target.value as typeof media)}>
+                    {MEDIA.map(([value, label]) => (
+                        <option key={value} value={value}>
+                            {label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+            <audio controls src={campaigns[1].src} data-pg-radio-media={media} />
+            <p className="muted">
+                Play it while the radio is on. Marked data-pg-radio-media="{media}"; with no mark, it turns the radio
+                down.
+            </p>
+            <div className="actions">
+                <button
+                    type="button"
+                    className="button secondary"
+                    aria-pressed={ducking}
+                    onClick={() => {
+                        duckRadio("assistant", !ducking);
+                        setDucking(!ducking);
+                    }}
+                >
+                    {ducking ? "The assistant is done" : "A voice assistant speaks"}
+                </button>
+                <button
+                    type="button"
+                    className="button secondary"
+                    aria-pressed={holding}
+                    onClick={() => {
+                        holdRadio("call", !holding);
+                        setHolding(!holding);
+                    }}
+                >
+                    {holding ? "The call ends" : "A call comes in"}
+                </button>
+                <p className="muted">
+                    duckRadio("assistant") turns it down while it speaks; holdRadio("call") has it silent, then back on
+                    air where the clock is.
+                </p>
+            </div>
+        </fieldset>
+    );
 }
 
 export function RadioPage() {
@@ -60,6 +130,7 @@ export function RadioPage() {
                     </strong>
                     {radio.on && radio.kind && <span className="tag" data-kind={radio.kind}>{KIND[radio.kind]}</span>}
                     {radio.muted && <span className="tag">Muted</span>}
+                    {radio.held && <span className="tag">Held</span>}
                 </div>
                 <button type="button" className="button" onClick={openRadio}>
                     Pick a station
@@ -217,6 +288,8 @@ export function RadioPage() {
                     shows it.
                 </p>
             </fieldset>
+
+            <PageSounds />
 
             <fieldset>
                 <legend>Start over</legend>
