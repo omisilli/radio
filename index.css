@@ -4,7 +4,7 @@
  * Tune it with custom properties, on :root or .pg-radio / .pg-radio-wheel:
  *
  *   --pg-radio-inset         the button's distance from the corner   1rem
- *   --pg-radio-size          the button                              3.5rem
+ *   --pg-radio-size          the button                              3.125rem
  *   --pg-radio-accent        on-air ring, the chosen station         #ff3d9a
  *   --pg-radio-bg            the button's background                 #111113
  *   --pg-radio-fg            its icon                                #ffffff
@@ -18,7 +18,7 @@
 
 .pg-radio {
     --pg-radio-inset: 1rem;
-    --pg-radio-size: 3.5rem;
+    --pg-radio-size: 3.125rem;
     --pg-radio-accent: #ff3d9a;
     --pg-radio-bg: #111113;
     --pg-radio-fg: #ffffff;
@@ -76,6 +76,27 @@
 .pg-radio-button-icon svg {
     width: 100%;
     height: 100%;
+}
+/* Off: ⊘ over the word "Radio", the pair in the middle by what is drawn
+   — the word trimmed to its capitals, the letter spacing evened out. */
+.pg-radio[data-pg-radio-state="off"] .pg-radio-button {
+    align-content: center;
+    gap: calc(var(--pg-radio-size) * 0.08);
+    /* A little above the middle: it looks centred so, in a circle. */
+    padding-bottom: calc(var(--pg-radio-size) * 0.1);
+}
+.pg-radio[data-pg-radio-state="off"] .pg-radio-button-icon {
+    width: 34%;
+    height: auto;
+    aspect-ratio: 1;
+    justify-self: center;
+}
+.pg-radio-button-text {
+    padding-left: 0.06em;
+    font: 800 calc(var(--pg-radio-size) * 0.16) / 1 system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
 }
 /* The logo: the container is round and holds the size; the image fills it. */
 .pg-radio-button-logo {
@@ -202,7 +223,7 @@
     width: 1.625rem;
     height: 1.625rem;
     padding: 0.375rem;
-    transform: translate(-50%, 55%);
+    transform: translate(-50%, 40%);
     box-shadow:
         0 0.2rem 0.6rem rgb(0 0 0 / 0.25),
         0 0 0 2px rgb(255 255 255 / 0.12);

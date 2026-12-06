@@ -570,3 +570,129 @@ main {
         color: var(--fg);
     }
 }
+
+/* The radio's settings. */
+.radio-settings {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 40rem;
+}
+.radio-settings .lead {
+    color: var(--muted);
+}
+.radio-settings .now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.radio-settings .now > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+}
+.radio-settings .now .muted {
+    width: 100%;
+}
+.tag {
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--line);
+}
+.tag[data-kind="campaign"] {
+    color: #fff;
+    background: var(--accent);
+}
+.radio-settings fieldset {
+    display: grid;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.radio-settings fieldset:disabled {
+    opacity: 0.5;
+}
+.radio-settings legend {
+    padding: 0 0.25rem;
+    font-weight: 700;
+}
+/* Our own arrow, with room on its right: the browser's sits on the edge. */
+.radio-settings select {
+    appearance: none;
+    padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+    font: inherit;
+    color: var(--fg);
+    background:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%) calc(100% - 1.25rem) 55% / 0.3125rem 0.3125rem no-repeat,
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%) calc(100% - 0.9375rem) 55% / 0.3125rem 0.3125rem no-repeat,
+        var(--bg);
+    border: 1px solid var(--line-hover);
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+.radio-settings .choice {
+    display: flex;
+    align-items: start;
+    gap: 0.625rem;
+    cursor: pointer;
+}
+.radio-settings .choice input {
+    margin-top: 0.3rem;
+    accent-color: var(--accent);
+}
+.radio-settings .choice > span {
+    display: grid;
+    gap: 0.125rem;
+}
+.radio-settings .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+.radio-settings input[type="range"] {
+    width: 12rem;
+    accent-color: var(--accent);
+}
+.radio-settings .skip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+}
+.radio-settings .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.radio-settings .skip .muted,
+.radio-settings .actions .muted {
+    width: 100%;
+}
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.button.secondary {
+    justify-self: start;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--line-hover);
+}
+@media (hover: hover) {
+    .button.secondary:not(:disabled):hover {
+        border-color: var(--fg);
+    }
+}

@@ -40,6 +40,8 @@ let overlay;
 let next = null;
 let playing = null;
 let overlayOn = false;
+// Seconds this page's clock runs ahead: only skipToBreak moves it.
+let ahead = 0;
 const videos = new Set();
 function load() {
     try {
@@ -113,7 +115,7 @@ function build(station) {
 /** Where the station is now: which slot, and how far into it. */
 function locate(id) {
     const p = programmes.get(id);
-    const at = (Date.now() / 1000 + p.shift) % p.length;
+    const at = (((Date.now() / 1000 + ahead + p.shift) % p.length) + p.length) % p.length;
     let index = p.slots.length - 1;
     for (let i = 0; i < p.slots.length; i++) {
         if (p.slots[i].start + p.slots[i].song.duration > at) {
@@ -155,6 +157,9 @@ function start(index, offset) {
     overlayOn = false;
     if (slot.overlay && offset < slot.overlay.duration) {
         overlayOn = true;
+        // What is heard is the campaign, the song under it: say so.
+        state.song = slot.overlay;
+        state.kind = "campaign";
         seek(overlay, slot.overlay.src, offset);
         play(overlay);
     }
@@ -463,7 +468,10 @@ function render() {
     const mode = !state.on ? "off" : state.blocked ? "blocked" : state.muted ? "muted" : "on";
     root.dataset.pgRadioState = mode;
     button.innerHTML = "";
-    if (state.on && s?.logo)
+    // Off: ⊘ and, under it, "Radio".
+    if (!state.on)
+        button.append(el("span", "pg-radio-button-icon", ICON_OFF), text("span", "pg-radio-button-text", L.radio));
+    else if (s?.logo)
         button.append(logo(s.logo, "pg-radio-button-logo"));
     else
         button.append(el("span", "pg-radio-button-icon", ICON_RADIO));
@@ -534,6 +542,7 @@ export function initRadio(opts) {
         jingleEvery: opts.jingleEvery ?? 2,
         duck: opts.duck ?? 0.2,
         noise: opts.noise ?? true,
+        startOn: opts.startOn ?? false,
         version: opts.version,
         labels: { ...LABELS, ...opts.labels },
     };
@@ -546,6 +555,9 @@ export function initRadio(opts) {
         if (!station(state.station))
             state.station = options.defaultStation;
         render();
+        // The programme may have changed (campaigns, jingles): on air from it now.
+        if (state.on && !state.muted)
+            tune();
         return;
     }
     music = new Audio();
@@ -556,6 +568,14 @@ export function initRadio(opts) {
     overlay.addEventListener("ended", () => {
         overlayOn = false;
         level();
+        // The song comes up: it is on air now.
+        const slot = playing && programmes.get(playing.station)?.slots[playing.index];
+        if (slot && playing.station === state.station) {
+            state.song = slot.song;
+            state.kind = slot.kind;
+            session();
+            render();
+        }
     });
     for (const type of ["play", "pause", "ended", "volumechange"])
         document.addEventListener(type, watchMedia, true);
@@ -566,7 +586,8 @@ export function initRadio(opts) {
     });
     const saved = load();
     state.station = saved.station && station(saved.station) ? saved.station : options.defaultStation;
-    state.on = !!saved.on;
+    // Nothing saved yet — a first visit, or new stations: the shop decides.
+    state.on = saved.on ?? options.startOn;
     state.muted = !!saved.muted;
     if (typeof saved.volume === "number")
         state.volume = Math.min(1, Math.max(0, saved.volume));
@@ -640,6 +661,35 @@ export function openRadio() {
 export function closeRadio() {
     if (wheel)
         close();
+}
+/**
+ * For trying campaigns and jingles: the station jumps to a few seconds
+ * before its next campaign (or jingle). Only this page, until it reloads —
+ * everyone else keeps the shared clock. False if the radio is off or the
+ * station has none.
+ */
+export function skipToBreak(kind = "campaign", lead = 4) {
+    if (!options || !state.on)
+        return false;
+    const p = programmes.get(state.station);
+    if (!p)
+        return false;
+    const now = locate(state.station);
+    const at = p.slots[now.index].start + now.offset;
+    for (let k = 1; k <= p.slots.length; k++) {
+        const slot = p.slots[(now.index + k) % p.slots.length];
+        const hit = kind === "jingle" ? slot.kind === "jingle" : slot.kind === "campaign" || !!slot.overlay;
+        if (!hit)
+            continue;
+        // A "duck" campaign rides on a song's start: the break is there too.
+        ahead += (((slot.start - lead - at) % p.length) + p.length) % p.length;
+        if (state.muted)
+            state.muted = false;
+        save();
+        tune();
+        return true;
+    }
+    return false;
 }
 export function getRadioState() {
     return { ...state };

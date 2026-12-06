@@ -42,6 +42,11 @@ export type RadioOptions = {
     duck?: number;
     /** A short burst of static between stations. Default true. */
     noise?: boolean;
+    /**
+     * A first visit finds the radio on, on the default station — sounding
+     * at the first tap, as browsers want. Default false: off until turned on.
+     */
+    startOn?: boolean;
     /** Change it to forget everyone's saved station (say, the stations changed). */
     version?: string;
     /** Words on the controls, for another language. */
@@ -90,5 +95,12 @@ export declare function setRadioVolume(value: number): void;
 export declare function nextStation(step?: number): void;
 export declare function openRadio(): void;
 export declare function closeRadio(): void;
+/**
+ * For trying campaigns and jingles: the station jumps to a few seconds
+ * before its next campaign (or jingle). Only this page, until it reloads —
+ * everyone else keeps the shared clock. False if the radio is off or the
+ * station has none.
+ */
+export declare function skipToBreak(kind?: "campaign" | "jingle", lead?: number): boolean;
 export declare function getRadioState(): RadioState;
 export {};

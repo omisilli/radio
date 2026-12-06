@@ -39,9 +39,9 @@ From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -52,16 +52,17 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.0.0/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/dist/index.js"></script>
 ```
 
 ## What it does
 
-- **A button in the bottom-left corner.** Off, a radio; on, the station's
-  logo with three dancing bars, and a small speaker on top to mute. Pressed,
-  it opens the **wheel**: every station round a circle, ⊘ to turn the radio
-  off, what is playing in the middle, mute and volume under it. Arrow keys
-  go round the wheel; Escape or a click outside closes it.
+- **A button in the bottom-left corner.** Off, ⊘ over the word "Radio";
+  on, the station's logo with three dancing bars, and a small speaker on
+  top to mute. Pressed, it opens the **wheel**: every station round a
+  circle, ⊘ to turn the radio off, what is playing in the middle, mute and
+  volume under it. Arrow keys go round the wheel; Escape or a click
+  outside closes it.
 - **Always on air.** Every station runs on a clock: tuning in lands
   mid-song, and everyone hears the same moment. Each station starts its
   programme at its own point, so two stations are not at the top of a song
@@ -70,9 +71,15 @@ Or with no script of your own: the same options as JSON, and the module.
   it (20 seconds left). Muted, nothing downloads — unmuted, the station jumps
   to where its clock is now, as if it never stopped.
 - **Page to page.** On a site that does not reload, it never stops. On one
-  that does, it picks up on the next page where the clock is — a short gap,
-  and if the browser wants a tap before any sound, the button pulses until
-  it gets one.
+  that does, it picks up on the next page where the clock is, after a short
+  gap.
+- **A tap, when the browser wants one.** Browsers do not let a page start
+  sound by itself until the visitor has touched it. So on a site that
+  reloads, or when the visitor leaves and comes back later, the radio is
+  still on but may wait silently: the button pulses, and pressing it starts
+  the station — where the clock is by then. The state reports
+  `blocked: true` meanwhile. On a site that does not reload, this happens
+  only on the first page of a visit.
 - **Remembered** in this browser (localStorage, `pg-radio`): on or off, the
   station, mute, volume. Change `version` to make everyone start over on
   the default station.
@@ -101,6 +108,7 @@ Or with no script of your own: the same options as JSON, and the module.
 | `jingleEvery` | a jingle after every this many songs (where no campaign is); `0`, none | `2` |
 | `duck` | how loud the music stays under a campaign or a page video, 0–1 | `0.2` |
 | `noise` | static between stations | `true` |
+| `startOn` | a first visit finds the radio on, on the default station — it sounds at the first tap on its button, as browsers want | `false` |
 | `version` | change it to forget everyone's saved station | — |
 | `labels` | the words on the controls, for another language | English |
 
@@ -126,7 +134,7 @@ MP3 out, with a plain file name and the lines for the station's list.
 ## From code
 
 ```ts
-import { playRadio, stopRadio, muteRadio, setRadioVolume, nextStation, openRadio, closeRadio, getRadioState } from "@plusguard/radio";
+import { playRadio, stopRadio, muteRadio, setRadioVolume, nextStation, openRadio, closeRadio, getRadioState, skipToBreak } from "@plusguard/radio";
 
 playRadio("night-drive"); // on, this station (or the saved one, with none)
 stopRadio();              // off
@@ -134,14 +142,20 @@ muteRadio(true);          // quiet — the radio stays on
 setRadioVolume(0.5);
 nextStation(-1);          // the station before on the wheel
 openRadio();              // the wheel
+skipToBreak("campaign");  // for trying: 4 s before the next campaign ("jingle" too)
 
 addEventListener("pg-radio:change", (e) => {
     const { on, muted, station, song, kind, volume, blocked } = e.detail;
 });
 ```
 
-`kind` is `"song"`, `"jingle"` or `"campaign"`; `blocked`, the browser
-wants a tap before it plays.
+`kind` is `"song"`, `"jingle"` or `"campaign"` — a campaign over the music
+too: `song` is the campaign then, and the song once it comes up; `blocked`,
+the browser wants a tap before it plays.
+
+`skipToBreak` is for testing campaigns and jingles without waiting a whole
+song: it moves this page's clock only — a reload puts it back on everyone's
+— and returns `false` when the station has none.
 
 ## CSS
 
@@ -150,7 +164,7 @@ Set on `:root`, `.pg-radio` (the corner) or `.pg-radio-wheel`:
 | Property | | Default |
 |---|---|---|
 | `--pg-radio-inset` | the button's distance from the corner | `1rem` |
-| `--pg-radio-size` | the button | `3.5rem` |
+| `--pg-radio-size` | the button | `3.125rem` |
 | `--pg-radio-accent` | the on-air ring, the chosen station, hover | `#ff3d9a` |
 | `--pg-radio-bg` | the buttons' background | `#111113` |
 | `--pg-radio-fg` | their icons | `#fff` |

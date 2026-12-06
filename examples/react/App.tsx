@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { features, find, products, stations, type Product, type Station } from "./data";
 import { ConvertPage } from "./Convert";
+import { RadioPage } from "./RadioPage";
 import { SchemeSwitch } from "./Scheme";
 
 /*
@@ -118,6 +119,7 @@ function Header() {
                 <Link to="/">Home</Link>
                 <Link to="/shop">Shop</Link>
                 <Link to="/about">About</Link>
+                <Link to="/radio">Radio</Link>
                 <Link to="/cart">Cart ({count})</Link>
             </nav>
         </header>
@@ -337,6 +339,7 @@ function Page() {
     if (path === "/about") return <About />;
     if (path === "/cart") return <CartPage />;
     if (path === "/convert") return <ConvertPage />;
+    if (path === "/radio") return <RadioPage />;
     if (path.startsWith("/product/")) return <ProductPage id={path.slice(9)} />;
     return <NotFound />;
 }
@@ -366,6 +369,7 @@ export function App() {
                         <strong>Help</strong>
                         <Link to="/about">About</Link>
                         <Link to="/cart">Cart</Link>
+                        <Link to="/radio">Radio settings</Link>
                         <Link to="/convert">Convert songs</Link>
                     </nav>
                     <div>
