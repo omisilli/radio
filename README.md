@@ -39,9 +39,9 @@ From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -52,7 +52,7 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.1.0/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.2.0/dist/index.js"></script>
 ```
 
 ## What it does
@@ -109,6 +109,7 @@ Or with no script of your own: the same options as JSON, and the module.
 | `duck` | how loud the music stays under a campaign or a page video, 0–1 | `0.2` |
 | `noise` | static between stations | `true` |
 | `startOn` | a first visit finds the radio on, on the default station — it sounds at the first tap on its button, as browsers want | `false` |
+| `startVolume` | a first visit's volume, 0–1; after that, the visitor's own | `0.8` |
 | `version` | change it to forget everyone's saved station | — |
 | `labels` | the words on the controls, for another language | English |
 

@@ -30,6 +30,8 @@ export type RadioSettings = {
     campaigns: string[];
     /** A first visit finds the radio on (sounding at the first tap), or off. */
     startOn: boolean;
+    /** And its volume, 0–1. */
+    startVolume: number;
 };
 
 export const shopDefaults: RadioSettings = {
@@ -40,6 +42,7 @@ export const shopDefaults: RadioSettings = {
     duck: 0.2,
     campaigns: campaigns.map((c) => c.src),
     startOn: true,
+    startVolume: 0.8,
 };
 
 const KEY = "pg-example-radio-settings";
@@ -77,6 +80,7 @@ function options(s: RadioSettings): RadioOptions {
         ...(all ? rules : { campaigns, campaignMode: shopDefaults.campaignMode, campaignEvery: shopDefaults.campaignEvery, jingleEvery: shopDefaults.jingleEvery }),
         duck: s.duck,
         startOn: s.startOn,
+        startVolume: s.startVolume,
         // Change it when the stations change: everyone starts on the default again.
         version: local ? "1-local" : "1",
     };

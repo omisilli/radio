@@ -200,7 +200,22 @@ export function RadioPage() {
                         <span className="muted">Until the visitor turns it on.</span>
                     </span>
                 </label>
-                <p className="muted">Only a visitor this browser has not seen: “Start as a first visit” below shows it.</p>
+                <label className="row">
+                    Volume
+                    <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={s.startVolume}
+                        onChange={(e) => set({ startVolume: Number(e.target.value) })}
+                    />
+                    {Math.round(s.startVolume * 100)}%
+                </label>
+                <p className="muted">
+                    Only a visitor this browser has not seen — after that, their own. “Start as a first visit” below
+                    shows it.
+                </p>
             </fieldset>
 
             <fieldset>

@@ -47,6 +47,8 @@ export type RadioOptions = {
      * at the first tap, as browsers want. Default false: off until turned on.
      */
     startOn?: boolean;
+    /** A first visit's volume, 0–1; after that, the visitor's own. Default 0.8. */
+    startVolume?: number;
     /** Change it to forget everyone's saved station (say, the stations changed). */
     version?: string;
     /** Words on the controls, for another language. */

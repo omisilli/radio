@@ -69,6 +69,8 @@ export type RadioOptions = {
      * at the first tap, as browsers want. Default false: off until turned on.
      */
     startOn?: boolean;
+    /** A first visit's volume, 0–1; after that, the visitor's own. Default 0.8. */
+    startVolume?: number;
     /** Change it to forget everyone's saved station (say, the stations changed). */
     version?: string;
     /** Words on the controls, for another language. */
@@ -630,6 +632,7 @@ export function initRadio(opts: RadioOptions) {
         duck: opts.duck ?? 0.2,
         noise: opts.noise ?? true,
         startOn: opts.startOn ?? false,
+        startVolume: Math.min(1, Math.max(0, opts.startVolume ?? 0.8)),
         version: opts.version,
         labels: { ...LABELS, ...opts.labels },
     };
@@ -675,7 +678,7 @@ export function initRadio(opts: RadioOptions) {
     // Nothing saved yet — a first visit, or new stations: the shop decides.
     state.on = saved.on ?? options.startOn;
     state.muted = !!saved.muted;
-    if (typeof saved.volume === "number") state.volume = Math.min(1, Math.max(0, saved.volume));
+    state.volume = typeof saved.volume === "number" ? Math.min(1, Math.max(0, saved.volume)) : options.startVolume;
 
     mount();
     hookSession();
