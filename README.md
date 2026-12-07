@@ -218,11 +218,12 @@ The corner carries `data-pg-radio-state` — `off`, `on`, `muted`,
 
 ## Examples
 
-[`examples/static`](examples/static) — one HTML file, no build step, the
-package from jsDelivr: the React example's Radio page — every setting, the
-jump buttons, the page's own sounds, starting over — and the twelve
-stations. Open it by double-clicking; the songs and logos come from
-`examples/media` beside it.
+[`examples/static`](examples/static) — no build step, the package from
+jsDelivr: the same as the React example, but for moving between pages — a
+site that reloads has none to play through. `index.html` is the Radio page
+— every setting, the jump buttons, the page's own sounds, starting over —
+and the twelve stations; `convert.html` is the converter. Open them by
+double-clicking; the songs and logos come from `examples/media` beside them.
 
 [`examples/react`](examples/react) — a plain shop (Corner Shop) that never
 reloads: a header, a few pages, a cart, and twelve stations to try. Move
@@ -236,9 +237,10 @@ npm run dev   # http://localhost:5120
 ```
 
 A station of your own songs, for your computer only: put the files in
-`examples/media/radio/local/` and the station in
-`examples/react/local-station.ts` (`export const station = { … }`). Git
-ignores both; the station goes first on the wheel and plays first.
+`examples/media/radio/local/`, and the station in
+`examples/react/local-station.ts` (`export const station = { … }`) and
+`examples/static/local-station.js` (`window.pgRadioLocalStation = { … }`).
+Git ignores all three; the station goes first on the wheel and plays first.
 
 The music is free to use — CC0 (FreePD, Freesound) or public domain
 (Wikimedia Commons): every file and where it is from in

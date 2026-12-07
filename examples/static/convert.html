@@ -1,0 +1,264 @@
+<!doctype html>
+<!-- Songs for the radio, made ready in the browser — the React example's
+     Convert page. Open it by double-clicking; the encoder loads from
+     jsDelivr. Nothing leaves the computer. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>radio — convert songs</title>
+        <link rel="stylesheet" href="../react/shop.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <header class="site-header">
+            <span class="logo">Corner Shop</span>
+            <nav aria-label="Main">
+                <a href="./index.html">Radio</a>
+                <a href="./convert.html" aria-current="page">Convert songs</a>
+            </nav>
+        </header>
+        <main>
+            <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+
+            <div class="convert">
+                <h1>Convert songs</h1>
+                <p class="lead">
+                    Drop songs here and each comes out ready for the radio: MP3, 160 kbps, stereo, 44.1 kHz, with a
+                    plain file name. It all happens in this browser; nothing is uploaded.
+                </p>
+
+                <label class="drop" data-drop>
+                    <input type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac" multiple />
+                    <strong>Drop songs here</strong>
+                    <span>or click to choose — MP3, WAV, M4A, FLAC</span>
+                </label>
+
+                <label class="check">
+                    <input type="checkbox" data-even checked />
+                    Even out the volume, so no song is much louder than the next
+                </label>
+
+                <ul class="files" data-files hidden></ul>
+
+                <section class="json" data-json hidden>
+                    <h2>For the station's list</h2>
+                    <p class="muted">The songs' files, titles and lengths in seconds — fix the titles, then paste.</p>
+                    <textarea readonly></textarea>
+                </section>
+            </div>
+        </main>
+
+        <script type="module">
+            /*
+             * The browser decodes; LAME, compiled to WebAssembly, encodes:
+             * wasm-media-encoders (MIT), its WebAssembly inside the module,
+             * through jsDelivr's +esm with its helpers. It loads only when
+             * the first song comes in.
+             */
+            const ENCODER = "https://cdn.jsdelivr.net/npm/wasm-media-encoders@0.7.0/+esm";
+            const RATE = 44100;
+            const BITRATE = 160;
+            // "Even out the volume": every song brought to about the same loudness —
+            // an average (RMS) of −16 dBFS — without a peak above −1 dBFS.
+            const TARGET_RMS = 10 ** (-16 / 20);
+            const PEAK_LIMIT = 10 ** (-1 / 20);
+            // Samples encoded at a time: small enough for the page to keep moving.
+            const CHUNK = 1152 * 100;
+
+            // "Gece Yolu (Final).wav" → "gece-yolu-final"
+            const TURKISH = { ç: "c", ğ: "g", ı: "i", İ: "i", ö: "o", ş: "s", ü: "u", Ç: "c", Ğ: "g", Ö: "o", Ş: "s", Ü: "u" };
+            const slug = (file) =>
+                file
+                    .replace(/\.[^.]+$/, "")
+                    .replace(/[çğıİöşüÇĞÖŞÜ]/g, (c) => TURKISH[c])
+                    .normalize("NFD")
+                    .replace(/[̀-ͯ]/g, "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "") || "song";
+            // "gece-yolu-final" → "Gece Yolu Final": a first guess at the title.
+            const title = (s) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+            const kb = (n) => (n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB");
+            const time = (s) => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+            const pause = () => new Promise((r) => setTimeout(r));
+
+            async function convert(file, even, onProgress) {
+                // Decoding into a 44.1 kHz context resamples on the way.
+                const ctx = new OfflineAudioContext(2, 1, RATE);
+                const audio = await ctx.decodeAudioData(await file.arrayBuffer());
+                const left = audio.getChannelData(0);
+                const right = audio.numberOfChannels > 1 ? audio.getChannelData(1) : left;
+
+                let gain = 1;
+                if (even) {
+                    let sum = 0;
+                    let peak = 0;
+                    for (let i = 0; i < left.length; i++) {
+                        const l = left[i];
+                        const r = right[i];
+                        sum += l * l + r * r;
+                        peak = Math.max(peak, Math.abs(l), Math.abs(r));
+                    }
+                    const rms = Math.sqrt(sum / (left.length * 2));
+                    if (rms > 0) gain = Math.min(TARGET_RMS / rms, PEAK_LIMIT / peak);
+                }
+
+                const { createMp3Encoder } = await import(ENCODER);
+                const encoder = await createMp3Encoder();
+                encoder.configure({ channels: 2, sampleRate: RATE, bitrate: BITRATE, outputSampleRate: RATE });
+
+                const parts = [];
+                for (let i = 0; i < left.length; i += CHUNK) {
+                    let l = left.subarray(i, i + CHUNK);
+                    let r = right.subarray(i, i + CHUNK);
+                    if (gain !== 1) {
+                        l = l.map((v) => v * gain);
+                        r = r.map((v) => v * gain);
+                    }
+                    // The encoder owns what it returns: copy it out.
+                    parts.push(encoder.encode([l, r]).slice());
+                    onProgress(Math.min(1, (i + CHUNK) / left.length));
+                    await pause();
+                }
+                parts.push(encoder.finalize().slice());
+
+                const blob = new Blob(parts, { type: "audio/mpeg" });
+                return { url: URL.createObjectURL(blob), name: slug(file.name) + ".mp3", size: blob.size, duration: audio.duration, gain };
+            }
+
+            // --- The page. ---
+            const list = document.querySelector("[data-files]");
+            const jsonBox = document.querySelector("[data-json]");
+            const done = [];
+
+            function row(file) {
+                const li = document.createElement("li");
+                li.dataset.state = "waiting";
+                const from = file.type || file.name.split(".").pop() || "?";
+                li.innerHTML = '<div class="file-name"><strong></strong><span></span></div><span class="muted">Waiting</span>';
+                li.querySelector("strong").textContent = file.name;
+                li.querySelector(".file-name span").textContent = from + " · " + kb(file.size);
+                list.append(li);
+                list.hidden = false;
+                return { li, from };
+            }
+
+            function paintJson() {
+                // The lines for a station's list of songs, ready to paste.
+                const json = JSON.stringify(
+                    done.map((o) => ({ src: o.name, title: title(o.name.replace(/\.mp3$/, "")), duration: Math.round(o.duration) })),
+                    null,
+                    2,
+                );
+                const area = jsonBox.querySelector("textarea");
+                area.value = json;
+                area.rows = Math.min(16, json.split("\n").length);
+                jsonBox.hidden = false;
+            }
+
+            async function add(files) {
+                if (!files?.length) return;
+                const even = document.querySelector("[data-even]").checked;
+                const rows = [...files].map((file) => ({ file, ...row(file) }));
+                // One at a time: a long song takes the whole computer's attention.
+                for (const { file, li, from } of rows) {
+                    li.dataset.state = "working";
+                    const bar = document.createElement("progress");
+                    bar.max = 1;
+                    bar.value = 0;
+                    li.lastElementChild.replaceWith(bar);
+                    try {
+                        const out = await convert(file, even, (p) => (bar.value = p));
+                        li.dataset.state = "done";
+                        li.querySelector("strong").textContent = out.name;
+                        li.querySelector(".file-name span").textContent =
+                            from + " · " + kb(file.size) + " → MP3 · " + kb(out.size) + " · " + time(out.duration) + (out.gain !== 1 ? " · volume ×" + out.gain.toFixed(2) : "");
+                        const link = document.createElement("a");
+                        link.className = "button";
+                        link.href = out.url;
+                        link.download = out.name;
+                        link.textContent = "Download";
+                        bar.replaceWith(link);
+                        done.push(out);
+                        paintJson();
+                    } catch (e) {
+                        li.dataset.state = "failed";
+                        const error = document.createElement("span");
+                        error.className = "error";
+                        error.textContent = "The browser could not read this file.";
+                        bar.replaceWith(error);
+                        console.error(e);
+                    }
+                }
+            }
+
+            const drop = document.querySelector("[data-drop]");
+            const input = drop.querySelector("input");
+            input.addEventListener("change", () => {
+                add(input.files);
+                input.value = "";
+            });
+            drop.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                drop.dataset.over = "";
+            });
+            drop.addEventListener("dragleave", () => delete drop.dataset.over);
+            drop.addEventListener("drop", (e) => {
+                e.preventDefault();
+                delete drop.dataset.over;
+                add(e.dataTransfer.files);
+            });
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser; an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
