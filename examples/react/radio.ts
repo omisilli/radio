@@ -75,14 +75,14 @@ function options(s: RadioSettings): RadioOptions {
     return {
         // One station: its own rules; every station: the radio's.
         stations: all ? radioStations : radioStations.map((st) => (st.id === s.target ? { ...st, ...rules } : st)),
-        defaultStation: local?.id ?? "corner-fm",
+        defaultStation: local?.id ?? "example-radio",
         jingles,
         ...(all ? rules : { campaigns, campaignMode: shopDefaults.campaignMode, campaignEvery: shopDefaults.campaignEvery, jingleEvery: shopDefaults.jingleEvery }),
         duck: s.duck,
         startOn: s.startOn,
         startVolume: s.startVolume,
         // Change it when the stations change: everyone starts on the default again.
-        version: local ? "1-local" : "1",
+        version: local ? "2-local" : "2",
     };
 }
 

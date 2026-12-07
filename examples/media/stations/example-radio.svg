@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="er-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b1e6b"/>
+      <stop offset=".55" stop-color="#c2408f"/>
+      <stop offset="1" stop-color="#ff9a6b"/>
+    </linearGradient>
+    <linearGradient id="er-sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe29a"/>
+      <stop offset="1" stop-color="#ff6fa8"/>
+    </linearGradient>
+    <clipPath id="er-round"><circle cx="100" cy="100" r="100"/></clipPath>
+  </defs>
+  <g clip-path="url(#er-round)">
+    <rect width="200" height="200" fill="url(#er-sky)"/>
+    <circle cx="100" cy="104" r="40" fill="url(#er-sun)"/>
+    <rect x="0" y="118" width="200" height="82" fill="#2a1450"/>
+    <g fill="#1a0b33">
+      <path d="M44 118c1-20 0-38-5-52l4-1c6 15 7 33 5 53z"/>
+      <path d="M41 66c-9-8-22-9-32-4 10 0 19 3 27 8zM41 66c-5-10-15-15-27-15 9 4 17 9 22 18zM41 66c3-10 12-18 23-19-8 5-14 11-18 20zM41 66c9-5 20-4 29 3-10-1-19 0-27 4z"/>
+      <path d="M160 118c-1-24 1-44 7-60l-4-1c-7 17-8 38-7 61z"/>
+      <path d="M164 58c9-8 22-9 32-4-10 0-19 3-27 8zM164 58c5-10 15-15 27-15-9 4-17 9-22 18zM164 58c-3-10-12-18-23-19 8 5 14 11 18 20zM164 58c-9-5-20-4-29 3 10-1 19 0 27 4z"/>
+    </g>
+  </g>
+  <circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-weight="900" font-style="italic" text-anchor="middle">
+    <text x="100" y="146" font-size="27" letter-spacing="1" fill="#fff" stroke="#2a1450" stroke-width="5" paint-order="stroke">EXAMPLE</text>
+    <text x="100" y="166" font-size="14" letter-spacing="6" fill="#ffd166">RADIO</text>
+  </g>
+</svg>

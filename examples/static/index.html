@@ -63,7 +63,7 @@
 
                 <fieldset>
                     <legend>Apply to</legend>
-                    <select data-set="target"><option value="all">Every station</option><option value="corner-fm">Only Corner FM</option><option value="night-drive">Only Night Drive</option><option value="palm-lounge">Only Palm Lounge</option><option value="neon-beats">Only Neon Beats</option><option value="coffee-jazz">Only Coffee Jazz</option><option value="makam-fm">Only Makam FM</option><option value="boutique">Only Boutique</option><option value="toy-box">Only Toy Box</option><option value="bazaar">Only Bazaar</option><option value="classic">Only Classic</option><option value="pulse">Only Pulse</option><option value="holiday">Only Holiday</option></select>
+                    <select data-set="target"><option value="all">Every station</option><option value="example-radio">Only Example Radio</option><option value="corner-fm">Only Corner FM</option><option value="night-drive">Only Night Drive</option><option value="palm-lounge">Only Palm Lounge</option><option value="neon-beats">Only Neon Beats</option><option value="coffee-jazz">Only Coffee Jazz</option><option value="makam-fm">Only Makam FM</option><option value="boutique">Only Boutique</option><option value="toy-box">Only Toy Box</option><option value="bazaar">Only Bazaar</option><option value="classic">Only Classic</option><option value="pulse">Only Pulse</option><option value="holiday">Only Holiday</option></select>
                     <p class="muted">With one station chosen, the others keep the shop's settings.</p>
                 </fieldset>
 
@@ -188,6 +188,23 @@
 
             <h2>The stations</h2>
             <div class="stations">
+                <article class="station" style="--station: #c2408f">
+                    <div class="station-head">
+                        <div class="pg-imageGroup station-logo">
+                            <img src="../media/stations/example-radio.svg" alt="" width="200" height="200" />
+                        </div>
+                        <div>
+                            <h3>Example Radio</h3>
+                            <p class="station-genre">Covers</p>
+                        </div>
+                    </div>
+                    <p>Two covers, recorded for the shop — the one that plays first.</p>
+                    <ol class="songs">
+                        <li><span>Inner Light</span><span class="artist">Elderbrook &amp; Bob Moses (cover)</span></li>
+                        <li><span>Flower In A Hurricane</span><span class="artist">Justice (cover)</span></li>
+                    </ol>
+                    <button type="button" class="button secondary" data-play="example-radio">Play Example Radio</button>
+                </article>
                 <article class="station" style="--station: #e0368c">
                     <div class="station-head">
                         <div class="pg-imageGroup station-logo">
@@ -198,7 +215,7 @@
                             <p class="station-genre">Feel-good pop</p>
                         </div>
                     </div>
-                    <p>The shop's own station, and the one that plays first. Bright songs for browsing.</p>
+                    <p>The shop's own station. Bright songs for browsing.</p>
                     <ol class="songs">
                         <li><span>City Sunshine</span><span class="artist">Kevin MacLeod</span></li>
                         <li><span>Funshine</span><span class="artist">Kevin MacLeod</span></li>
@@ -429,6 +446,26 @@
         <script type="application/json" id="radio-data">
             {
                 "stations": [
+                    {
+                        "id": "example-radio",
+                        "name": "Example Radio",
+                        "genre": "Covers",
+                        "logo": "../media/stations/example-radio.svg",
+                        "songs": [
+                            {
+                                "src": "../media/radio/example-radio/inner-light.mp3",
+                                "title": "Inner Light",
+                                "artist": "Elderbrook & Bob Moses (cover)",
+                                "duration": 214
+                            },
+                            {
+                                "src": "../media/radio/example-radio/flower-in-a-hurricane.mp3",
+                                "title": "Flower In A Hurricane",
+                                "artist": "Justice (cover)",
+                                "duration": 162
+                            }
+                        ]
+                    },
                     {
                         "id": "corner-fm",
                         "name": "Corner FM",
@@ -896,7 +933,7 @@
                 return {
                     // One station: its own rules; every station: the radio's.
                     stations: all ? data.stations : data.stations.map((st) => (st.id === s.target ? { ...st, ...rules } : st)),
-                    defaultStation: local?.id ?? "corner-fm",
+                    defaultStation: local?.id ?? "example-radio",
                     jingles: data.jingles,
                     ...(all
                         ? rules
@@ -905,7 +942,7 @@
                     startOn: s.startOn,
                     startVolume: s.startVolume,
                     // Change it when the stations change: everyone starts on the default again.
-                    version: local ? "1-static-local" : "1-static",
+                    version: local ? "2-static-local" : "2-static",
                 };
             }
 

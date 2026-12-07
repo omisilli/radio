@@ -26,8 +26,8 @@ export const find = (id: string) => products.find((p) => p.id === id);
 
 /*
  * The radio's stations and their songs: free to use — CC0 from FreePD, or
- * public domain records from Wikimedia Commons (see examples/media/radio/
- * CREDITS.md). Each file is an MP3, 160 kbps, stereo, 44.1 kHz, made with
+ * public domain records from Wikimedia Commons — but for Example Radio's
+ * two covers, which are not (see examples/media/radio/CREDITS.md). Each file is an MP3, 160 kbps, stereo, 44.1 kHz, made with
  * the converter (/convert); the lengths are in seconds.
  */
 export type Song = { src: string; title: string; artist: string; duration: number };
@@ -42,11 +42,22 @@ export type Station = {
 
 export const stations: Station[] = [
     {
+        id: "example-radio",
+        name: "Example Radio",
+        genre: "Covers",
+        color: "#c2408f",
+        text: "Two covers, recorded for the shop — the one that plays first.",
+        songs: [
+            { src: "/media/radio/example-radio/inner-light.mp3", title: "Inner Light", artist: "Elderbrook & Bob Moses (cover)", duration: 214 },
+            { src: "/media/radio/example-radio/flower-in-a-hurricane.mp3", title: "Flower In A Hurricane", artist: "Justice (cover)", duration: 162 },
+        ],
+    },
+    {
         id: "corner-fm",
         name: "Corner FM",
         genre: "Feel-good pop",
         color: "#e0368c",
-        text: "The shop's own station, and the one that plays first. Bright songs for browsing.",
+        text: "The shop's own station. Bright songs for browsing.",
         songs: [
             { src: "/media/radio/corner-fm/city-sunshine.mp3", title: "City Sunshine", artist: "Kevin MacLeod", duration: 185 },
             { src: "/media/radio/corner-fm/funshine.mp3", title: "Funshine", artist: "Kevin MacLeod", duration: 165 },

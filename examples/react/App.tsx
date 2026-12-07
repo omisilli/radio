@@ -179,7 +179,7 @@ function Home() {
             <section className="radio-intro">
                 <h2>On the radio</h2>
                 <p>
-                    Twelve stations, always on air. Press the radio in the bottom-left corner and pick one from the
+                    Thirteen stations, always on air. Press the radio in the bottom-left corner and pick one from the
                     wheel. It keeps playing while you shop.
                 </p>
             </section>

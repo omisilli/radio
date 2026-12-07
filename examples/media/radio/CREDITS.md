@@ -1,7 +1,8 @@
 # Music in the examples
 
-Every song here is free to use: **CC0** (FreePD) or **public domain** (Wikimedia
-Commons). None of it is part of the npm package — it lives only in the
+Every song here is free to use — **CC0** (FreePD) or **public domain** (Wikimedia
+Commons) — but for the two covers of Example Radio, which are not: see
+[the end](#example-radio--covers-not-free-to-use). None of it is part of the npm package — it lives only in the
 examples, to show the radio working.
 
 Each file was made with the example's converter (`/convert` in the React
@@ -96,3 +97,15 @@ recording, so it was raised a good deal).
 |---|---|---|---|
 | campaigns/pulsefuel-gummies.mp3 | PulseFuel Gummies | andreamedinahern | [sounds/837664](https://freesound.org/people/andreamedinahern/sounds/837664/) |
 | campaigns/tropicorp-advertisement.mp3 | Tropicorp Advertisement | code_box | [sounds/561190](https://freesound.org/people/code_box/sounds/561190/) |
+
+## Example Radio — covers, not free to use
+
+Two covers, recorded for this example and published under a cover licence.
+The songs belong to their writers and the recordings to their maker: **all
+rights reserved**. Neither the repository's MIT licence nor CC0 covers them —
+do not reuse them; put your own songs in their place.
+
+| File | Song | Written by (original artist) |
+|---|---|---|
+| example-radio/inner-light.mp3 | Inner Light | Elderbrook & Bob Moses |
+| example-radio/flower-in-a-hurricane.mp3 | Flower In A Hurricane | Justice |
