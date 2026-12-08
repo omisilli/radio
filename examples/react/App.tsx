@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { features, find, products, stations, type Product, type Station } from "./data";
 import { ConvertPage } from "./Convert";
+import { loadRadioSettings, RadioInit, radioOptions } from "./Example";
+import { shop } from "./radio";
 import { RadioPage } from "./RadioPage";
 import { SchemeSwitch } from "./Scheme";
 
@@ -347,6 +349,8 @@ function Page() {
 export function App() {
     return (
         <CartProvider>
+            {/* Once, at the top: the radio plays on as the pages change. */}
+            <RadioInit options={radioOptions(shop, loadRadioSettings(shop))} />
             <Header />
             <main>
                 <SchemeSwitch />

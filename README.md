@@ -33,15 +33,53 @@ Call it once. On a site that changes pages without reloading (React, Next,
 Vue…) call it outside the app — in the entry file, not in a component — so
 no page change or re-render ever touches it.
 
+### React
+
+In Next (App Router) there is no entry file of your own: start it in the
+root layout, which is not mounted again as the pages change — once for the
+app, with no cleanup, as React runs an effect twice in development:
+
+```tsx
+"use client";
+import { useEffect } from "react";
+import { initRadio, type RadioOptions } from "@plusguard/radio";
+
+let started = false;
+
+export function RadioInit({ options }: { options: RadioOptions }) {
+    useEffect(() => {
+        if (started) return;
+        started = true;
+        initRadio(options);
+    }, []);
+    return null;
+}
+```
+
+What is on air, kept up to date — `pg-radio:change` carries the state:
+
+```tsx
+const [radio, setRadio] = useState(getRadioState);
+useEffect(() => {
+    const on = (e: Event) => setRadio((e as CustomEvent<RadioState>).detail);
+    addEventListener("pg-radio:change", on);
+    setRadio(getRadioState()); // it may have changed before this listened
+    return () => removeEventListener("pg-radio:change", on);
+}, []);
+```
+
+[`examples/react/Example.tsx`](examples/react/Example.tsx) has both, and
+the rest of the Radio page as components.
+
 ### Without a build step
 
 From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -52,7 +90,7 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.0/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/dist/index.js"></script>
 ```
 
 ## What it does
@@ -228,7 +266,10 @@ double-clicking; the songs and logos come from `examples/media` beside them.
 [`examples/react`](examples/react) — a plain shop (Corner Shop) that never
 reloads: a header, a few pages, a cart, and thirteen stations to try. Move
 around while it plays. Its Radio page tries every setting; Convert turns
-songs into the radio's format.
+songs into the radio's format. The radio's parts are in
+[`Example.tsx`](examples/react/Example.tsx), as components for Next (App
+Router): the start for the root layout, a hook for what is on air, the
+on-air box with the jump buttons, the page's own sounds and the settings.
 
 ```sh
 cd examples/react

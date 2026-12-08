@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/radio",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "description": "A radio for a store: stations picked from a wheel in the corner, always on air on a shared clock, with jingles and spoken campaigns between songs (ducked under the music or with it paused). Off until turned on; once on, it keeps playing from page to page and remembers the station. Only the playing file loads. No dependencies.",
     "type": "module",
     "main": "./dist/index.js",
