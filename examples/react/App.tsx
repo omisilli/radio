@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { playRadio } from "@plusguard/radio";
 import { features, find, products, stations, type Product, type Station } from "./data";
 import { ConvertPage } from "./Convert";
 import { loadRadioSettings, RadioInit, radioOptions } from "./Example";
@@ -150,6 +151,10 @@ function StationCard({ station }: { station: Station }) {
                     </li>
                 ))}
             </ol>
+            {/* Tunes the radio to this station and turns it on. */}
+            <button type="button" className="button secondary" onClick={() => playRadio(station.id)}>
+                Play {station.name}
+            </button>
         </article>
     );
 }
