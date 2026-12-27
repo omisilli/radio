@@ -193,9 +193,14 @@ main {
 /* Product page. */
 .product {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 3rem);
     align-items: start;
+}
+@media (min-width: 40rem) {
+    .product {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
 }
 .product h1 {
     margin-bottom: 0.25rem;
@@ -209,11 +214,6 @@ main {
 }
 .product .button + p {
     margin-top: 1.5rem;
-}
-@media (max-width: 40rem) {
-    .product {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* About and cart. */

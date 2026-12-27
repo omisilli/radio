@@ -70,7 +70,7 @@
                 <fieldset>
                     <legend>A campaign plays</legend>
                     <label class="choice">
-                        <input type="radio" name="mode" value="duck" data-set="campaignMode" />
+                        <input type="radio" name="mode" value="duck" data-set="campaignMode" checked />
                         <span>
                             <strong>Over the music</strong>
                             <span class="muted">The next song starts quietly under it, and comes up when it ends.</span>
@@ -87,16 +87,16 @@
 
                 <fieldset>
                     <legend>How often</legend>
-                    <label class="row">A campaign after every <select data-set="campaignEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
-                    <label class="row">A jingle after every <select data-set="jingleEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                    <label class="row">A campaign after every <select data-set="campaignEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3" selected>3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                    <label class="row">A jingle after every <select data-set="jingleEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
                     <p class="muted">Where a campaign falls, no jingle.</p>
                 </fieldset>
 
                 <fieldset data-duck-box>
                     <legend>The music under a campaign</legend>
                     <label class="row">
-                        <input type="range" min="0" max="1" step="0.05" data-set="duck" data-number />
-                        <span data-percent="duck"></span>
+                        <input type="range" min="0" max="1" step="0.05" data-set="duck" data-number value="0.2" />
+                        <span data-percent="duck">20%</span>
                     </label>
                     <p class="muted">Also how loud it stays while a video of the page plays.</p>
                 </fieldset>
@@ -122,7 +122,7 @@
                 <fieldset>
                     <legend>On a first visit</legend>
                     <label class="choice">
-                        <input type="radio" name="start" value="on" data-set="startOn" />
+                        <input type="radio" name="start" value="on" data-set="startOn" checked />
                         <span>
                             <strong>The radio is on</strong>
                             <span class="muted">
@@ -140,8 +140,8 @@
                     </label>
                     <label class="row">
                         Volume
-                        <input type="range" min="0" max="1" step="0.05" data-set="startVolume" data-number />
-                        <span data-percent="startVolume"></span>
+                        <input type="range" min="0" max="1" step="0.05" data-set="startVolume" data-number value="0.8" />
+                        <span data-percent="startVolume">80%</span>
                     </label>
                     <p class="muted">
                         Only a visitor this browser has not seen — after that, their own. “Start as a first visit”
@@ -159,8 +159,10 @@
                             <option value="ignore">Leaves the radio alone</option>
                         </select>
                     </label>
-                    <audio controls src="../media/radio/campaigns/tropicorp-advertisement.mp3" data-pg-radio-media="duck"></audio>
-                    <p class="muted" data-media-note></p>
+                    <audio controls preload="none" src="../media/radio/campaigns/tropicorp-advertisement.mp3" data-pg-radio-media="duck"></audio>
+                    <p class="muted" data-media-note>
+                        Play it while the radio is on. Marked data-pg-radio-media="duck"; with no mark, it turns the radio down.
+                    </p>
                     <div class="actions">
                         <button type="button" class="button secondary" aria-pressed="false" data-gate="duck">A voice assistant speaks</button>
                         <button type="button" class="button secondary" aria-pressed="false" data-gate="hold">A call comes in</button>

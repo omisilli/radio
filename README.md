@@ -107,8 +107,10 @@ Or with no script of your own: the same options as JSON, and the module.
   programme at its own point, so two stations are not at the top of a song
   together.
 - **Only what plays loads.** The current file; the next one near the end of
-  it (20 seconds left). Muted, nothing downloads — unmuted, the station jumps
-  to where its clock is now, as if it never stopped.
+  it (20 seconds left). A station not chosen downloads nothing — passing over
+  it on the wheel neither. Nor does the chosen one while the radio is off,
+  muted, or waiting for the visitor's first tap; turned on, it comes in where
+  its clock is now, as if it never stopped.
 - **Page to page.** On a site that does not reload, it never stops. On one
   that does, it picks up on the next page where the clock is, after a short
   gap.
@@ -117,8 +119,9 @@ Or with no script of your own: the same options as JSON, and the module.
   reloads, or when the visitor leaves and comes back later, the radio is
   still on but may wait silently: the button pulses, and pressing it starts
   the station — where the clock is by then. The state reports
-  `blocked: true` meanwhile. On a site that does not reload, this happens
-  only on the first page of a visit.
+  `blocked: true` meanwhile, and no music is downloaded: the visitor may
+  never press. On a site that does not reload, this happens only on the
+  first page of a visit.
 - **Remembered** in this browser (localStorage, `pg-radio`): on or off, the
   station, mute, volume. Change `version` to make everyone start over on
   the default station.
@@ -288,6 +291,39 @@ The music is free to use — CC0 (FreePD, Freesound) or public domain
 rights reserved and not to be reused. Every file and where it is from in
 [`examples/media/radio/CREDITS.md`](examples/media/radio/CREDITS.md). The
 stations' logos are drawn for the example.
+
+## In practice, with our other packages
+
+The Radio page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package | What it does there |
+| --- | --- |
+| `skeleton` | Grey before the data — what is on air, the campaigns, the stations' cards — each the size of the real one |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy` |
+| `image` | The stations' logos: grey until each is loaded, those further down fetched as you come to them |
+| `scrollbar`, Lenis | The page's scroll and its bar; both step aside while the wheel is open |
+
+- **The stations can come after the page.** Call `initRadio` once their list
+  is here: the button comes up in the corner, on the station this visitor
+  left it on. Before that there is no button, and nothing to press in vain.
+
+  ```js
+  const data = await (await fetch("/api/radio")).json(); // names, logos, the songs' addresses
+  initRadio({ ...data, startOn: true });
+  ```
+
+- **The list is light, the songs are not.** The answer carries addresses
+  only. A song is fetched once its station is chosen — or, for a visitor who
+  left the radio on, once the browser lets it play.
+- **The page's own `<audio>` and `<video>`:** `preload="none"`, or the
+  browser fetches them on a page where nobody presses play.
+- **Lenis:** `autoToggle: true` stops it while the open wheel holds the page.
+- **React:** the server's data and `initRadio` belong in the root layout; the
+  settings a browser keeps are read after the first render, as the server
+  does not know them.
 
 ## License
 

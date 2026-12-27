@@ -1,0 +1,846 @@
+<!doctype html>
+<!-- radio, in practice: the same page as examples/static, the way we would build
+     it on a site — with our other packages doing their part:
+
+     skeleton           grey before the data: what is on air, the campaigns, the
+                          stations' cards — each the size of the real one
+     loading-progress   the line along the top until all of it is there
+     image              the stations' logos: grey until each is loaded, those
+                          further down fetched as you come to them
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     The list of stations comes after the page; the radio starts once it is here.
+     No song comes with it: one is fetched as its station is chosen — or, on from
+     an earlier visit, once the browser lets it play.
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. The songs and logos are examples/media's. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>radio — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+        <!-- The example's switch, ?bar=0: without it, the browser's own shows. -->
+        <script>
+            if (new URLSearchParams(location.search).get("bar") === "0") document.currentScript.previousElementSibling.remove();
+        </script>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <header class="site-header">
+                    <span class="logo">Corner Shop</span>
+                    <nav aria-label="Main">
+                        <a href="./index.html" aria-current="page">Radio</a>
+                        <a href="../../static/convert.html">Convert songs</a>
+                    </nav>
+                </header>
+                <main>
+                    <div class="scheme" role="group" aria-label="Colour scheme">
+                        <button type="button" data-scheme-choice="system">System</button>
+                        <button type="button" data-scheme-choice="light">Light</button>
+                        <button type="button" data-scheme-choice="dark">Dark</button>
+                    </div>
+
+                    <div class="radio-settings">
+                        <h1>Radio settings</h1>
+                        <p class="lead">
+                            How the campaigns play between the songs — try them here. A change is on air at once: the station
+                            tunes again to its new programme. Kept in this browser.
+                        </p>
+                        <p class="lead">
+                            The stations and the campaigns are fetched after the page: grey until they are here, and the radio
+                            starts with them. No song comes along — a station's is fetched once you choose it.
+                        </p>
+
+                        <div class="switches">
+                            <div>
+                                <span>Smooth scroll</span>
+                                <a data-q="lenis" data-v="">with Lenis</a>
+                                <a data-q="lenis" data-v="0">without Lenis</a>
+                            </div>
+                            <div>
+                                <span>Scrollbar</span>
+                                <a data-q="bar" data-v="">our scrollbar</a>
+                                <a data-q="bar" data-v="0">the browser's</a>
+                            </div>
+                        </div>
+
+                        <section class="now" aria-busy="true" aria-label="Loading the radio">
+                            <div>
+                                <span class="muted">On air</span>
+                                <strong data-now><span data-pg-skeleton="text" style="--pg-skeleton-last: 100%"></span></strong>
+                                <span class="tag" data-tag-kind hidden></span>
+                                <span class="tag" data-tag-muted hidden>Muted</span>
+                                <span class="tag" data-tag-held hidden>Held</span>
+                            </div>
+                            <button type="button" class="button" data-action="open" disabled>Pick a station</button>
+                            <div class="skip">
+                                <button type="button" class="button secondary" data-skip="campaign" disabled>Jump to the next campaign</button>
+                                <button type="button" class="button secondary" data-skip="jingle" disabled>Jump to the next jingle</button>
+                                <p class="muted" data-note data-pg-skeleton="text"></p>
+                            </div>
+                        </section>
+
+                        <fieldset>
+                            <legend>Apply to</legend>
+                            <select data-set="target" disabled><option value="all">Every station</option></select>
+                            <p class="muted">With one station chosen, the others keep the shop's settings.</p>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>A campaign plays</legend>
+                            <label class="choice">
+                                <input type="radio" name="mode" value="duck" data-set="campaignMode" checked />
+                                <span>
+                                    <strong>Over the music</strong>
+                                    <span class="muted">The next song starts quietly under it, and comes up when it ends.</span>
+                                </span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="mode" value="pause" data-set="campaignMode" />
+                                <span>
+                                    <strong>Between the songs</strong>
+                                    <span class="muted">The music stops, the campaign plays, then the next song.</span>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>How often</legend>
+                            <label class="row">A campaign after every <select data-set="campaignEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2">2 songs</option><option value="3" selected>3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                            <label class="row">A jingle after every <select data-set="jingleEvery" data-number><option value="0">— none —</option><option value="1">song</option><option value="2" selected>2 songs</option><option value="3">3 songs</option><option value="4">4 songs</option><option value="5">5 songs</option></select></label>
+                            <p class="muted">Where a campaign falls, no jingle.</p>
+                        </fieldset>
+
+                        <fieldset data-duck-box>
+                            <legend>The music under a campaign</legend>
+                            <label class="row">
+                                <input type="range" min="0" max="1" step="0.05" data-set="duck" data-number value="0.2" />
+                                <span data-percent="duck">20%</span>
+                            </label>
+                            <p class="muted">Also how loud it stays while a video of the page plays.</p>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Campaigns, in turn</legend>
+                            <div data-campaigns aria-busy="true" aria-label="Loading the campaigns">
+                                <div class="choice" aria-hidden="true">
+                                    <i class="box" data-pg-skeleton></i>
+                                    <span><strong data-pg-skeleton="text"></strong><span class="muted" data-pg-skeleton="text"></span></span>
+                                </div>
+                                <div class="choice" aria-hidden="true">
+                                    <i class="box" data-pg-skeleton></i>
+                                    <span><strong data-pg-skeleton="text"></strong><span class="muted" data-pg-skeleton="text"></span></span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>On a first visit</legend>
+                            <label class="choice">
+                                <input type="radio" name="start" value="on" data-set="startOn" checked />
+                                <span>
+                                    <strong>The radio is on</strong>
+                                    <span class="muted">
+                                        On the default station. Browsers hold sound back until the visitor taps: the button
+                                        pulses, and plays when pressed.
+                                    </span>
+                                </span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="start" value="off" data-set="startOn" />
+                                <span>
+                                    <strong>The radio is off</strong>
+                                    <span class="muted">Until the visitor turns it on.</span>
+                                </span>
+                            </label>
+                            <label class="row">
+                                Volume
+                                <input type="range" min="0" max="1" step="0.05" data-set="startVolume" data-number value="0.8" />
+                                <span data-percent="startVolume">80%</span>
+                            </label>
+                            <p class="muted">
+                                Only a visitor this browser has not seen — after that, their own. “Start as a first visit”
+                                below shows it.
+                            </p>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Other sounds of the page</legend>
+                            <label class="row">
+                                A video or audio of the page
+                                <select data-media-choice>
+                                    <option value="duck">Turns the radio down</option>
+                                    <option value="pause">Has the radio silent</option>
+                                    <option value="ignore">Leaves the radio alone</option>
+                                </select>
+                            </label>
+                            <audio controls preload="none" src="../../media/radio/campaigns/tropicorp-advertisement.mp3" data-pg-radio-media="duck"></audio>
+                            <p class="muted" data-media-note>
+                                Play it while the radio is on. Marked data-pg-radio-media="duck"; with no mark, it turns the radio down.
+                            </p>
+                            <div class="actions">
+                                <button type="button" class="button secondary" aria-pressed="false" data-gate="duck">A voice assistant speaks</button>
+                                <button type="button" class="button secondary" aria-pressed="false" data-gate="hold">A call comes in</button>
+                                <p class="muted">
+                                    duckRadio("assistant") turns it down while it speaks; holdRadio("call") has it silent,
+                                    then back on air where the clock is.
+                                </p>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Start over</legend>
+                            <div class="actions">
+                                <button type="button" class="button secondary" data-forget="radio">Start as a first visit</button>
+                                <button type="button" class="button secondary" data-forget="all">Reset everything</button>
+                                <p class="muted">
+                                    The first forgets the radio — on or off, station, mute, volume — and keeps these settings;
+                                    the second forgets these too. Then the page reloads.
+                                </p>
+                            </div>
+                        </fieldset>
+
+                        <button type="button" class="button secondary" data-defaults>Back to the shop's settings</button>
+                    </div>
+
+                    <h2>The stations</h2>
+                    <div class="stations" data-stations aria-busy="true" aria-label="Loading the stations">
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text" style="--lines: 1; --wide: 2"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2; --wide: 3"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text" style="--lines: 2"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text" style="--lines: 1; --wide: 2"></span><span data-pg-skeleton="text" style="--lines: 1; --wide: 2"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                        <article class="station" aria-hidden="true">
+                            <div class="station-head"><div data-pg-skeleton="circle" style="width: 4rem"></div><div class="words"><h3 data-pg-skeleton="text"></h3><p class="station-genre" data-pg-skeleton="text"></p></div></div>
+                            <p data-pg-skeleton="text" style="--lines: 2"></p>
+                            <div class="songs"><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span><span data-pg-skeleton="text"></span></div>
+                            <span class="play" data-pg-skeleton></span>
+                        </article>
+                    </div>
+                </main>
+            </div>
+            <div class="pg-bodyDown">
+                <footer class="foot">@plusguard/radio</footer>
+            </div>
+        </div>
+
+        <!-- The made-up server's answer: the stations, jingles and campaigns, as a
+             fetch would bring them. -->
+        <script type="application/json" id="radio-data">
+            {
+                "stations": [
+                    {
+                        "id": "example-radio",
+                        "name": "Example Radio",
+                        "genre": "Covers",
+                        "logo": "../../media/stations/example-radio.svg",
+                        "songs": [
+                            { "src": "../../media/radio/example-radio/inner-light.mp3", "title": "Inner Light", "artist": "Elderbrook & Bob Moses (cover)", "duration": 214 },
+                            { "src": "../../media/radio/example-radio/flower-in-a-hurricane.mp3", "title": "Flower In A Hurricane", "artist": "Justice (cover)", "duration": 162 }
+                        ],
+                        "color": "#c2408f",
+                        "text": "Two covers, recorded for the shop — the one that plays first."
+                    },
+                    {
+                        "id": "corner-fm",
+                        "name": "Corner FM",
+                        "genre": "Feel-good pop",
+                        "logo": "../../media/stations/corner-fm.svg",
+                        "songs": [
+                            { "src": "../../media/radio/corner-fm/city-sunshine.mp3", "title": "City Sunshine", "artist": "Kevin MacLeod", "duration": 185 },
+                            { "src": "../../media/radio/corner-fm/funshine.mp3", "title": "Funshine", "artist": "Kevin MacLeod", "duration": 165 },
+                            { "src": "../../media/radio/corner-fm/happy-whistling-ukulele.mp3", "title": "Happy Whistling Ukulele", "artist": "Rafael Krux", "duration": 123 },
+                            { "src": "../../media/radio/corner-fm/pickled-pink.mp3", "title": "Pickled Pink", "artist": "Kevin MacLeod", "duration": 175 }
+                        ],
+                        "color": "#e0368c",
+                        "text": "The shop's own station. Bright songs for browsing."
+                    },
+                    {
+                        "id": "night-drive",
+                        "name": "Night Drive",
+                        "genre": "Synthwave",
+                        "logo": "../../media/stations/night-drive.svg",
+                        "songs": [
+                            { "src": "../../media/radio/night-drive/soundtrack-from-the-starcourt-mall.mp3", "title": "Soundtrack From the Starcourt Mall", "artist": "Bryan Teoh", "duration": 217 },
+                            { "src": "../../media/radio/night-drive/3-am-west-end.mp3", "title": "3 am West End", "artist": "statusq", "duration": 291 },
+                            { "src": "../../media/radio/night-drive/chronos.mp3", "title": "Chronos", "artist": "Alexander Nakarada", "duration": 129 },
+                            { "src": "../../media/radio/night-drive/circuit.mp3", "title": "Circuit", "artist": "FreePD", "duration": 180 }
+                        ],
+                        "color": "#5b5bd6",
+                        "text": "Neon, palm trees and an empty highway. Best after dark."
+                    },
+                    {
+                        "id": "palm-lounge",
+                        "name": "Palm Lounge",
+                        "genre": "Lo-fi & chill",
+                        "logo": "../../media/stations/palm-lounge.svg",
+                        "songs": [
+                            { "src": "../../media/radio/palm-lounge/study-and-relax.mp3", "title": "Study and Relax", "artist": "Kevin MacLeod", "duration": 223 },
+                            { "src": "../../media/radio/palm-lounge/be-chillin.mp3", "title": "Be Chillin", "artist": "Alexander Nakarada", "duration": 203 },
+                            { "src": "../../media/radio/palm-lounge/sunday-dub.mp3", "title": "Sunday Dub", "artist": "Kevin MacLeod", "duration": 209 },
+                            { "src": "../../media/radio/palm-lounge/meditating-beat.mp3", "title": "Meditating Beat", "artist": "Kevin MacLeod", "duration": 157 }
+                        ],
+                        "color": "#2f9e6e",
+                        "text": "Slow beats for a slow scroll. Nothing loud, nothing in a hurry."
+                    },
+                    {
+                        "id": "neon-beats",
+                        "name": "Neon Beats",
+                        "genre": "Dance & electronic",
+                        "logo": "../../media/stations/neon-beats.svg",
+                        "songs": [
+                            { "src": "../../media/radio/neon-beats/beat-one.mp3", "title": "Beat One", "artist": "Kevin MacLeod", "duration": 180 },
+                            { "src": "../../media/radio/neon-beats/fireworks.mp3", "title": "Fireworks", "artist": "Alexander Nakarada", "duration": 191 },
+                            { "src": "../../media/radio/neon-beats/blippy-trance.mp3", "title": "Blippy Trance", "artist": "Kevin MacLeod", "duration": 120 },
+                            { "src": "../../media/radio/neon-beats/favorite.mp3", "title": "Favorite", "artist": "Alexander Nakarada", "duration": 175 }
+                        ],
+                        "color": "#ff7a59",
+                        "text": "Four on the floor for when the cart is filling up fast."
+                    },
+                    {
+                        "id": "coffee-jazz",
+                        "name": "Coffee Jazz",
+                        "genre": "Jazz",
+                        "logo": "../../media/stations/coffee-jazz.svg",
+                        "songs": [
+                            { "src": "../../media/radio/coffee-jazz/bass-meant-jazz.mp3", "title": "Bass Meant Jazz", "artist": "Kevin MacLeod", "duration": 280 },
+                            { "src": "../../media/radio/coffee-jazz/bebop-for-joey.mp3", "title": "BeBop for Joey", "artist": "Kevin MacLeod", "duration": 139 },
+                            { "src": "../../media/radio/coffee-jazz/flutey-jazz.mp3", "title": "Flutey Jazz", "artist": "Kevin MacLeod", "duration": 247 },
+                            { "src": "../../media/radio/coffee-jazz/martini-sunset.mp3", "title": "Martini Sunset", "artist": "FreePD", "duration": 174 }
+                        ],
+                        "color": "#d4a24c",
+                        "text": "Brushes on the snare, a warm upright bass. A table by the window."
+                    },
+                    {
+                        "id": "makam-fm",
+                        "name": "Makam FM",
+                        "genre": "Turkish classical",
+                        "logo": "../../media/stations/makam-fm.svg",
+                        "songs": [
+                            { "src": "../../media/radio/makam-fm/huseyni-saz-semaisi.mp3", "title": "Hüseynî Saz Semaisi", "artist": "Hafız Kemal Bey & Hayriye Hanım", "duration": 189 },
+                            { "src": "../../media/radio/makam-fm/isfahan-gazel.mp3", "title": "Isfahan Gazel", "artist": "Musullu Molla Osman & Tanburi Cemil Bey", "duration": 219 },
+                            { "src": "../../media/radio/makam-fm/sivastopol-marsi.mp3", "title": "Sivastopol Marşı", "artist": "Rifat Bey", "duration": 192 },
+                            { "src": "../../media/radio/makam-fm/hos-gelisler-ola.mp3", "title": "Hoş Gelişler Ola", "artist": "Unknown", "duration": 81 }
+                        ],
+                        "color": "#1f6fb2",
+                        "text": "Kemençe, oud and tanbur on old records: the music of late Ottoman Istanbul."
+                    },
+                    {
+                        "id": "boutique",
+                        "name": "Boutique",
+                        "genre": "Soft pop & café",
+                        "logo": "../../media/stations/boutique.svg",
+                        "songs": [
+                            { "src": "../../media/radio/boutique/champ-de-tournesol.mp3", "title": "Champ de tournesol", "artist": "Komiku", "duration": 118 },
+                            { "src": "../../media/radio/boutique/bleu.mp3", "title": "Bleu", "artist": "Komiku", "duration": 211 },
+                            { "src": "../../media/radio/boutique/pina-colada.mp3", "title": "Pina Colada", "artist": "Alexander Nakarada", "duration": 164 },
+                            { "src": "../../media/radio/boutique/relaxing-ballad.mp3", "title": "Relaxing Ballad", "artist": "Alexander Nakarada", "duration": 209 }
+                        ],
+                        "color": "#8c2f4f",
+                        "text": "Light and easy, like a Sunday in a little shop in Paris. Made for women's fashion."
+                    },
+                    {
+                        "id": "toy-box",
+                        "name": "Toy Box",
+                        "genre": "Playful",
+                        "logo": "../../media/stations/toy-box.svg",
+                        "songs": [
+                            { "src": "../../media/radio/toy-box/my-giant-bunny-friend.mp3", "title": "My Giant Bunny Friend", "artist": "Bryan Teoh", "duration": 165 },
+                            { "src": "../../media/radio/toy-box/llama-in-pajama.mp3", "title": "Llama in Pajama", "artist": "Rafael Krux", "duration": 97 },
+                            { "src": "../../media/radio/toy-box/going-bananas.mp3", "title": "Going Bananas", "artist": "Bryan Teoh", "duration": 141 },
+                            { "src": "../../media/radio/toy-box/spring-chicken.mp3", "title": "Spring Chicken", "artist": "Bryan Teoh", "duration": 167 }
+                        ],
+                        "color": "#ef476f",
+                        "text": "Bouncy, silly and bright: for a toy shop, and for the little ones looking over your shoulder."
+                    },
+                    {
+                        "id": "bazaar",
+                        "name": "Bazaar",
+                        "genre": "Arabic melodies",
+                        "logo": "../../media/stations/bazaar.svg",
+                        "songs": [
+                            { "src": "../../media/radio/bazaar/the-desert.mp3", "title": "The Desert", "artist": "Alexander Nakarada", "duration": 130 },
+                            { "src": "../../media/radio/bazaar/nomadic-sunset.mp3", "title": "Nomadic Sunset", "artist": "Alexander Nakarada", "duration": 191 },
+                            { "src": "../../media/radio/bazaar/aldahre-kata-awsali.mp3", "title": "Aldahre Kata Awsali", "artist": "Munira al-Mahdiyya", "duration": 190 },
+                            { "src": "../../media/radio/bazaar/pesrev-hicaz.mp3", "title": "Peşrev in Maqam Hijaz", "artist": "Egypt, 1931", "duration": 218 }
+                        ],
+                        "color": "#0d3b4c",
+                        "text": "Oud, qanun and old Cairo records, between the spice stalls and the lanterns."
+                    },
+                    {
+                        "id": "classic",
+                        "name": "Classic",
+                        "genre": "Classical",
+                        "logo": "../../media/stations/classic.svg",
+                        "songs": [
+                            { "src": "../../media/radio/classic/vivaldi-spring-allegro.mp3", "title": "Spring: I. Allegro (Vivaldi)", "artist": "The Modena Chamber Orchestra", "duration": 214 },
+                            { "src": "../../media/radio/classic/chopin-waltz-op-64-no-2.mp3", "title": "Waltz, Op. 64 No. 2 (Chopin)", "artist": "Musopen", "duration": 230 },
+                            { "src": "../../media/radio/classic/satie-gymnopedie-no-1.mp3", "title": "Gymnopédie No. 1 (Satie)", "artist": "Robin Alciatore", "duration": 184 },
+                            { "src": "../../media/radio/classic/debussy-clair-de-lune.mp3", "title": "Clair de lune (Debussy)", "artist": "Laurens Goedhart", "duration": 304 }
+                        ],
+                        "color": "#141414",
+                        "text": "Vivaldi, Chopin, Satie and Debussy: quiet and fine, for jewellery and watches."
+                    },
+                    {
+                        "id": "pulse",
+                        "name": "Pulse",
+                        "genre": "Workout",
+                        "logo": "../../media/stations/pulse.svg",
+                        "songs": [
+                            { "src": "../../media/radio/pulse/energizing.mp3", "title": "Energizing", "artist": "Kevin MacLeod", "duration": 133 },
+                            { "src": "../../media/radio/pulse/gotta-keep-on-movin.mp3", "title": "Gotta Keep On Movin", "artist": "Bryan Teoh", "duration": 144 },
+                            { "src": "../../media/radio/pulse/funky-energy-loop.mp3", "title": "Funky Energy Loop", "artist": "Kevin MacLeod", "duration": 202 },
+                            { "src": "../../media/radio/pulse/hip-hop-driver.mp3", "title": "Hip Hop Driver", "artist": "Frank Nora", "duration": 107 }
+                        ],
+                        "color": "#9ccc00",
+                        "text": "Fast and loud, for sportswear and the gym bag."
+                    },
+                    {
+                        "id": "holiday",
+                        "name": "Holiday",
+                        "genre": "Festive",
+                        "logo": "../../media/stations/holiday.svg",
+                        "songs": [
+                            { "src": "../../media/radio/holiday/deck-the-halls.mp3", "title": "Deck the Halls", "artist": "FreePD", "duration": 107 },
+                            { "src": "../../media/radio/holiday/we-wish-you-a-merry-christmas.mp3", "title": "We Wish You a Merry Christmas", "artist": "FreePD", "duration": 87 },
+                            { "src": "../../media/radio/holiday/holiday-weasel.mp3", "title": "Holiday Weasel", "artist": "Kevin MacLeod", "duration": 85 },
+                            { "src": "../../media/radio/holiday/celebration.mp3", "title": "Celebration", "artist": "Alexander Nakarada", "duration": 143 }
+                        ],
+                        "color": "#c8102e",
+                        "text": "For the holidays and the big sale days: bells, cheer and a campaign or two."
+                    }
+                ],
+                "jingles": [
+                    { "src": "../../media/radio/jingles/cha-cha-ender.mp3", "title": "Cha-Cha Ender", "artist": "FreePD", "duration": 5 },
+                    { "src": "../../media/radio/jingles/quick-metal-riff.mp3", "title": "Quick Metal Riff", "artist": "Brett VanDonsel", "duration": 7 }
+                ],
+                "campaigns": [
+                    {
+                        "src": "../../media/radio/campaigns/pulsefuel-gummies.mp3",
+                        "title": "PulseFuel Gummies",
+                        "text": "A spoken advert for made-up energy gummies.",
+                        "duration": 46
+                    },
+                    {
+                        "src": "../../media/radio/campaigns/tropicorp-advertisement.mp3",
+                        "title": "Tropicorp",
+                        "text": "A tongue-in-cheek advert for a made-up company, with music.",
+                        "duration": 38
+                    }
+                ]
+            }
+        </script>
+        <script type="module">
+            import {
+                initRadio,
+                openRadio,
+                playRadio,
+                getRadioState,
+                skipToBreak,
+                duckRadio,
+                holdRadio,
+            } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/dist/index.js";
+            import { initImage } from "https://cdn.jsdelivr.net/npm/@plusguard/image@2.1.2/dist/index.js";
+            import { initLoadingProgress } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- The packages ---------- */
+
+            initLoadingProgress();
+            initImage();
+            initScrollbar();
+
+            const query = new URLSearchParams(location.search);
+            if (query.get("lenis") !== "0") {
+                import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs").then(({ default: Lenis }) => {
+                    // autoToggle: stopped while the open wheel locks the page.
+                    const lenis = new Lenis({ autoRaf: true, autoToggle: true });
+                    // Our own bar taken hold of, a glide still running stops there.
+                    document
+                        .querySelector('[data-pg-scrollbar=""]')
+                        ?.addEventListener("pointerdown", () => lenis.scrollTo(lenis.scroll, { immediate: true }));
+                });
+            }
+
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => [...document.querySelectorAll(s)];
+
+            /* ---------- The server ---------- */
+
+            // On a site: await (await fetch("/api/radio")).json() — or written into the
+            // HTML by the server, with no wait at all. Here a timer is the server: it
+            // takes as long as the box at the top left says. The line at the top waits
+            // for whatever is aria-busy.
+            const server = (answer) => new Promise((done) => setTimeout(done, window.pgDemo.ms, answer));
+            const here = (box) => {
+                box.setAttribute("aria-busy", "false");
+                box.removeAttribute("aria-label");
+            };
+
+            // The stations, the jingles and the campaigns: names, logos and the songs'
+            // addresses — not one song. The radio starts here, once it has them: its
+            // button comes up in the corner, on the station this visitor left it on.
+            let data = null;
+            server(JSON.parse($("#radio-data").textContent)).then((answer) => {
+                data = answer;
+
+                const only = $('[data-set="target"]');
+                only.append(...data.stations.map((st) => new Option("Only " + st.name, st.id)));
+                only.disabled = false;
+
+                const campaigns = $("[data-campaigns]");
+                campaigns.innerHTML = data.campaigns
+                    .map(
+                        (c) =>
+                            `<label class="choice"><input type="checkbox" data-campaign="${c.src}" /><span><strong>${c.title}</strong><span class="muted">${c.text} ${c.duration} s.</span></span></label>`,
+                    )
+                    .join("");
+                here(campaigns);
+                paintSettings();
+
+                const cards = $("[data-stations]");
+                cards.innerHTML = data.stations.map(card).join("");
+                here(cards);
+
+                $('[data-action="open"]').disabled = false;
+                $("[data-note]").removeAttribute("data-pg-skeleton");
+                here($(".now"));
+                initRadio(options(s));
+                paintRadio();
+            });
+
+            // The logo is an address too: grey until its file is here, and fetched
+            // only as its card comes near.
+            const card = (st) => `
+                <article class="station" style="--station: ${st.color}">
+                    <div class="station-head">
+                        <div class="pg-imageGroup station-logo" data-pg-image-frame>
+                            <img data-pg-image loading="lazy" src="${st.logo}" alt="" width="200" height="200" />
+                        </div>
+                        <div>
+                            <h3>${st.name}</h3>
+                            <p class="station-genre">${st.genre}</p>
+                        </div>
+                    </div>
+                    <p>${st.text}</p>
+                    <ol class="songs">
+                        ${st.songs.map((song) => `<li><span>${song.title}</span><span class="artist">${song.artist}</span></li>`).join("")}
+                    </ol>
+                    <button type="button" class="button secondary" data-play="${st.id}">Play ${st.name}</button>
+                </article>`;
+
+            /* ---------- The settings: kept in this browser, on air at once ---------- */
+
+            const KEY = "pg-example-radio-in-practice";
+            const shopDefaults = {
+                target: "all",
+                campaignMode: "duck",
+                campaignEvery: 3,
+                jingleEvery: 2,
+                duck: 0.2,
+                campaigns: null, // all of them, whatever the server sends
+                startOn: true,
+                startVolume: 0.8,
+            };
+            let s = shopDefaults;
+            try {
+                s = { ...shopDefaults, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+            } catch {}
+            const chosen = (c) => !s.campaigns || s.campaigns.includes(c.src);
+
+            function options(s) {
+                const rules = {
+                    campaigns: data.campaigns.filter(chosen),
+                    campaignMode: s.campaignMode,
+                    campaignEvery: s.campaignEvery,
+                    jingleEvery: s.jingleEvery,
+                };
+                const all = s.target === "all";
+                return {
+                    // One station: its own rules; every station: the radio's.
+                    stations: all ? data.stations : data.stations.map((st) => (st.id === s.target ? { ...st, ...rules } : st)),
+                    defaultStation: "example-radio",
+                    jingles: data.jingles,
+                    ...(all
+                        ? rules
+                        : {
+                              campaigns: data.campaigns,
+                              campaignMode: shopDefaults.campaignMode,
+                              campaignEvery: shopDefaults.campaignEvery,
+                              jingleEvery: shopDefaults.jingleEvery,
+                          }),
+                    duck: s.duck,
+                    startOn: s.startOn,
+                    startVolume: s.startVolume,
+                    // Change it when the stations change: everyone starts on the default again.
+                    version: "2-in-practice",
+                };
+            }
+
+            function set(change) {
+                s = { ...s, ...change };
+                try {
+                    localStorage.setItem(KEY, JSON.stringify(s));
+                } catch {}
+                note = "";
+                paintSettings();
+                // Changed before the stations are here: kept, and heard once they are.
+                if (data) initRadio(options(s));
+            }
+
+            function paintSettings() {
+                $('[data-set="target"]').value = data ? s.target : "all";
+                for (const r of $$('[data-set="campaignMode"]')) r.checked = r.value === s.campaignMode;
+                $('[data-set="campaignEvery"]').value = String(s.campaignEvery);
+                $('[data-set="jingleEvery"]').value = String(s.jingleEvery);
+                $('[data-set="duck"]').value = String(s.duck);
+                $('[data-percent="duck"]').textContent = Math.round(s.duck * 100) + "%";
+                $("[data-duck-box]").disabled = s.campaignMode !== "duck";
+                for (const c of $$("[data-campaign]")) c.checked = chosen({ src: c.dataset.campaign });
+                for (const r of $$('[data-set="startOn"]')) r.checked = (r.value === "on") === s.startOn;
+                $('[data-set="startVolume"]').value = String(s.startVolume);
+                $('[data-percent="startVolume"]').textContent = Math.round(s.startVolume * 100) + "%";
+            }
+
+            for (const el of $$("[data-set]"))
+                el.addEventListener(el.type === "range" ? "input" : "change", () => {
+                    const key = el.dataset.set;
+                    const value = key === "startOn" ? el.value === "on" : "number" in el.dataset ? Number(el.value) : el.value;
+                    set({ [key]: value });
+                });
+            // On the box: the campaigns come later.
+            $("[data-campaigns]").addEventListener("change", () =>
+                set({ campaigns: $$("[data-campaign]").filter((c) => c.checked).map((c) => c.dataset.campaign) }),
+            );
+            $("[data-defaults]").addEventListener("click", () => set(shopDefaults));
+
+            /* ---------- On air ---------- */
+
+            const KIND = { song: "Song", jingle: "Jingle", campaign: "Campaign" };
+            let note = "";
+            let radio = getRadioState();
+            let station = radio.station;
+            const name = (id) => data.stations.find((st) => st.id === id)?.name ?? id;
+            function paintRadio() {
+                $("[data-now]").textContent = radio.on ? name(radio.station) + (radio.song ? " — " + radio.song.title : "") : "Off";
+                const kind = $("[data-tag-kind]");
+                kind.hidden = !(radio.on && radio.kind);
+                kind.textContent = KIND[radio.kind] ?? "";
+                kind.dataset.kind = radio.kind ?? "";
+                $("[data-tag-muted]").hidden = !radio.muted;
+                $("[data-tag-held]").hidden = !radio.held;
+                for (const b of $$("[data-skip]")) b.disabled = !radio.on;
+                $("[data-note]").textContent =
+                    note || (radio.on ? "4 seconds before it — on this page only; a reload puts it back on the shared clock." : "Turn the radio on first.");
+            }
+            addEventListener("pg-radio:change", (e) => {
+                radio = e.detail;
+                if (radio.station !== station) {
+                    station = radio.station;
+                    note = "";
+                }
+                paintRadio();
+            });
+            // Waiting for a song to end takes minutes: jump to just before the break.
+            for (const b of $$("[data-skip]"))
+                b.addEventListener("click", () => {
+                    const kind = b.dataset.skip;
+                    note = skipToBreak(kind) ? "" : name(radio.station) + " has no " + kind + "s with these settings.";
+                    paintRadio();
+                });
+            $('[data-action="open"]').addEventListener("click", openRadio);
+            // A card's button: that station's song is fetched now, and no other's. On the
+            // box, as the cards come later.
+            $("[data-stations]").addEventListener("click", (e) => {
+                const button = e.target.closest("[data-play]");
+                if (button) playRadio(button.dataset.play);
+            });
+
+            /* ---------- The page's own sounds ---------- */
+
+            const audio = $("audio[data-pg-radio-media]");
+            const mediaChoice = $("[data-media-choice]");
+            const paintMedia = () => {
+                audio.setAttribute("data-pg-radio-media", mediaChoice.value);
+                $("[data-media-note]").textContent =
+                    'Play it while the radio is on. Marked data-pg-radio-media="' + mediaChoice.value + '"; with no mark, it turns the radio down.';
+            };
+            mediaChoice.addEventListener("change", paintMedia);
+            const gates = { duck: (on) => duckRadio("assistant", on), hold: (on) => holdRadio("call", on) };
+            const words = { duck: ["A voice assistant speaks", "The assistant is done"], hold: ["A call comes in", "The call ends"] };
+            for (const b of $$("[data-gate]"))
+                b.addEventListener("click", () => {
+                    const on = b.getAttribute("aria-pressed") !== "true";
+                    gates[b.dataset.gate](on);
+                    b.setAttribute("aria-pressed", String(on));
+                    b.textContent = words[b.dataset.gate][on ? 1 : 0];
+                });
+
+            /* ---------- Start over ---------- */
+
+            for (const b of $$("[data-forget]"))
+                b.addEventListener("click", () => {
+                    try {
+                        localStorage.removeItem("pg-radio");
+                        if (b.dataset.forget === "all") localStorage.removeItem(KEY);
+                    } catch {}
+                    location.reload();
+                });
+
+            paintSettings();
+            paintMedia();
+
+            /* ---------- The example's own ---------- */
+
+            // The switches: each one a link to this page with one value changed.
+            $$("[data-q]").forEach((a) => {
+                const next = new URLSearchParams(query);
+                if (a.dataset.v) next.set(a.dataset.q, a.dataset.v);
+                else next.delete(a.dataset.q);
+                a.href = `?${next}`;
+                if ((query.get(a.dataset.q) ?? "") === a.dataset.v) a.setAttribute("aria-current", "true");
+            });
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser; an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

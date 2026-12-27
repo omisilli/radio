@@ -1,0 +1,470 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with skeleton's grey in what the server sends.
+ *
+ * No data-pg-scrollbar-gutter: the column keeps 1rem to the screen's edge,
+ * wider than our bar's strip.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --line-hover: #c8c8c2;
+    --accent: #e0368c;
+    color-scheme: light;
+    /* The demo's box starts under the header. */
+    --demo-wait-top: 4.75rem;
+}
+/* The browser's own bar (?bar=0): its room is kept while the wheel is open. */
+:root:not(:has([data-pg-scrollbar=""])) {
+    scrollbar-gutter: stable;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    --line-hover: #4a4a52;
+    --accent: #ff5fae;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.5 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+a {
+    color: inherit;
+}
+h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+}
+h2 {
+    font-size: 1.25rem;
+    margin: 3rem 0 1rem;
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer
+   below, at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    padding: 2rem 5.5rem; /* room at the left for the radio */
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+
+/* Header. */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+.logo {
+    font-weight: 700;
+    text-decoration: none;
+}
+.site-header nav {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+.site-header nav a {
+    text-decoration: none;
+    color: var(--muted);
+}
+.site-header nav a[aria-current="page"] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+@media (hover: hover) {
+    .site-header nav a:hover {
+        color: var(--fg);
+    }
+}
+
+main {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem clamp(1rem, 4vw, 3rem) 6rem;
+}
+
+/* The example page's colour-scheme switch. */
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-bottom: 2rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* The switches: with Lenis and our own bar, and without. */
+.switches {
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+}
+.switches > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.switches span {
+    width: 100%;
+    color: var(--muted);
+}
+@media (min-width: 40rem) {
+    .switches span {
+        width: 8rem;
+    }
+}
+.switches a {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    background: var(--surface);
+}
+.switches a[aria-current="true"] {
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+}
+
+.button {
+    display: inline-block;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--bg);
+    background: var(--fg);
+    cursor: pointer;
+}
+
+/* A station's card. */
+.stations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.25rem;
+}
+.station {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--station);
+    border-radius: 0.75rem;
+}
+.station-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+/* A station's logo: the container holds the size, the image fills it. */
+.station-logo {
+    flex: none;
+    width: 4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+}
+.station-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.station h3 {
+    font-size: 1.0625rem;
+}
+.station-genre {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.station > p {
+    font-size: 0.9375rem;
+}
+.songs {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    list-style-position: inside;
+}
+.songs li::marker {
+    color: var(--muted);
+}
+.songs .artist {
+    color: var(--muted);
+}
+.songs .artist::before {
+    content: " — ";
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+/* The radio's settings. */
+.radio-settings {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 40rem;
+}
+.radio-settings .lead {
+    color: var(--muted);
+}
+.radio-settings .now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.radio-settings .now > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+}
+.radio-settings .now .muted {
+    width: 100%;
+}
+.tag {
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--line);
+}
+.tag[data-kind="campaign"] {
+    color: #fff;
+    background: var(--accent);
+}
+.radio-settings fieldset {
+    display: grid;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+.radio-settings fieldset:disabled {
+    opacity: 0.5;
+}
+.radio-settings legend {
+    padding: 0 0.25rem;
+    font-weight: 700;
+}
+/* Our own arrow, with room on its right: the browser's sits on the edge. */
+.radio-settings select {
+    appearance: none;
+    padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+    font: inherit;
+    color: var(--fg);
+    background:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%) calc(100% - 1.25rem) 55% / 0.3125rem 0.3125rem no-repeat,
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%) calc(100% - 0.9375rem) 55% / 0.3125rem 0.3125rem no-repeat,
+        var(--bg);
+    border: 1px solid var(--line-hover);
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+.radio-settings .choice {
+    display: flex;
+    align-items: start;
+    gap: 0.625rem;
+    cursor: pointer;
+}
+.radio-settings .choice input {
+    margin-top: 0.3rem;
+    accent-color: var(--accent);
+}
+.radio-settings .choice > span {
+    display: grid;
+    gap: 0.125rem;
+}
+.radio-settings .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+.radio-settings input[type="range"] {
+    width: 12rem;
+    accent-color: var(--accent);
+}
+.radio-settings .skip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+}
+.radio-settings audio {
+    width: 100%;
+}
+.radio-settings .button[aria-pressed="true"] {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.radio-settings .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.radio-settings .skip .muted,
+.radio-settings .actions .muted {
+    width: 100%;
+}
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.button.secondary {
+    justify-self: start;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--line-hover);
+}
+@media (hover: hover) {
+    .button.secondary:not(:disabled):hover {
+        border-color: var(--fg);
+    }
+}
+
+/* On its way: every line as long and as tall as the words that come. */
+.radio-settings [data-now] > [data-pg-skeleton] {
+    width: 13.5rem;
+    max-width: 100%;
+}
+.radio-settings [data-note],
+.radio-settings [data-campaigns] .muted {
+    --pg-skeleton-lines: 2;
+}
+@media (min-width: 40rem) {
+    .radio-settings [data-note],
+    .radio-settings [data-campaigns] .muted {
+        --pg-skeleton-lines: 1;
+    }
+}
+.radio-settings [data-campaigns] {
+    display: grid;
+    gap: 0.625rem;
+}
+.radio-settings [data-campaigns] .box {
+    flex: none;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    min-height: 0;
+    margin: 0.3rem 0.1875rem 0 0.25rem;
+    border-radius: 0.2rem;
+}
+.radio-settings [data-campaigns] [aria-hidden] {
+    cursor: default;
+}
+.radio-settings [data-campaigns] [aria-hidden] > span {
+    flex: 1;
+}
+.station[aria-hidden] {
+    --station: var(--line);
+}
+/* --lines: on a phone; --wide: where the cards stand side by side. */
+.station [data-pg-skeleton="text"] {
+    --pg-skeleton-lines: var(--lines, 1);
+}
+@media (min-width: 40rem) {
+    .station [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--wide, var(--lines, 1));
+    }
+}
+.station .words {
+    width: 8rem;
+}
+.station .songs > [data-pg-skeleton] {
+    --pg-skeleton-last: 75%;
+}
+.station .play {
+    width: 9rem;
+    height: calc(1lh + 1.5rem + 2px);
+    border-radius: 999px;
+}
+
+/* Demo only (demo.css): where the box at the top left stands beside the column,
+   the column moves over. */
+@media (min-width: 80rem) {
+    main {
+        margin-left: max(17rem, (100% - 72rem) / 2);
+    }
+}

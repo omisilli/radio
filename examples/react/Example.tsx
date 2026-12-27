@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import {
     duckRadio,
     getRadioState,
@@ -149,7 +149,7 @@ export function PageSounds({ src }: { src: string }) {
                     ))}
                 </select>
             </label>
-            <audio controls src={src} data-pg-radio-media={media} />
+            <audio controls preload="none" src={src} data-pg-radio-media={media} />
             <p className="muted">
                 Play it while the radio is on. Marked data-pg-radio-media=&quot;{media}&quot;; with no mark, it turns
                 the radio down.
@@ -285,7 +285,10 @@ const every = (n: number) => (n === 0 ? "— none —" : n === 1 ? "song" : `${n
 /* children: shown between the settings and "Start over" — the page's
    own sounds, on the example's page. */
 export function RadioSettingsPanel({ lib, children }: { lib: RadioLibrary; children?: ReactNode }) {
-    const [s, setS] = useState<RadioSettings>(() => loadRadioSettings(lib));
+    // What this browser keeps is read once the page is there: the server does
+    // not know it, and its HTML must match the first render.
+    const [s, setS] = useState<RadioSettings>(lib.defaults);
+    useLayoutEffect(() => setS(loadRadioSettings(lib)), [lib]);
     const set = (change: Partial<RadioSettings>) => {
         const next = { ...s, ...change };
         setS(next);

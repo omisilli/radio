@@ -238,10 +238,12 @@ function start(index: number, offset: number) {
     playing = { station: state.station, index };
     state.song = slot.song;
     state.kind = slot.kind;
+    // Fetched ahead for the station before this one: not wanted any more.
+    if (next && next.getAttribute("src") !== slot.song.src) drop(next);
     next = null;
 
     seek(music, slot.song.src, offset);
-    overlay.pause();
+    drop(overlay);
     overlayOn = false;
     if (slot.overlay && offset < slot.overlay.duration) {
         overlayOn = true;
@@ -266,8 +268,11 @@ function play(el: HTMLAudioElement) {
             }
         },
         (e: DOMException) => {
-            // No tap yet on this page: the browser holds the sound back.
+            // No tap yet on this page: the browser holds the sound back. Nor is
+            // the file fetched for nothing — the visitor may never press.
             if (e.name === "NotAllowedError") {
+                drop(music);
+                drop(overlay);
                 state.blocked = true;
                 render();
             }
@@ -282,10 +287,20 @@ function tune() {
     start(index, offset);
 }
 
-function stopSound() {
+/** Lets go of the file: what is still on its way stops coming. */
+function drop(el: HTMLAudioElement) {
+    el.pause();
+    if (!el.hasAttribute("src")) return;
+    el.removeAttribute("src");
+    el.load();
+}
+
+/** Silent. letGo — off, muted: what is on its way stops coming too. */
+function stopSound(letGo = false) {
     music.pause();
     overlay.pause();
     overlayOn = false;
+    if (letGo) for (const el of [music, overlay, next]) if (el) drop(el);
     next = null;
 }
 
@@ -738,7 +753,7 @@ export function stopRadio() {
     state.song = null;
     state.kind = null;
     playing = null;
-    stopSound();
+    stopSound(true);
     save();
     session();
     render();
@@ -748,7 +763,7 @@ export function stopRadio() {
 export function muteRadio(muted = true) {
     if (!options || !state.on) return;
     state.muted = muted;
-    if (muted) stopSound();
+    if (muted) stopSound(true);
     else tune();
     save();
     render();
