@@ -460,11 +460,3 @@ main {
     height: calc(1lh + 1.5rem + 2px);
     border-radius: 999px;
 }
-
-/* Demo only (demo.css): where the box at the top left stands beside the column,
-   the column moves over. */
-@media (min-width: 80rem) {
-    main {
-        margin-left: max(17rem, (100% - 72rem) / 2);
-    }
-}
