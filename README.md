@@ -77,9 +77,9 @@ From npm, through jsDelivr — the npm package is the code alone; the
 examples' songs stay in the GitHub repo.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.2/index.css" />
 <script type="module">
-    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/dist/index.js";
+    import { initRadio } from "https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.2/dist/index.js";
     initRadio({ stations: [/* … */] });
 </script>
 ```
@@ -90,7 +90,7 @@ Or with no script of your own: the same options as JSON, and the module.
 <script type="application/json" data-pg-radio>
     { "stations": [ … ], "defaultStation": "corner-fm" }
 </script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.1/dist/index.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@plusguard/radio@1.3.2/dist/index.js"></script>
 ```
 
 ## What it does
